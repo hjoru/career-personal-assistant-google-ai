@@ -4,7 +4,7 @@
 
 **把每一次面試、每一件成果，累積成下一步的籌碼。**
 
-個人職涯助理網頁應用。求職時幫你找職缺、分析職缺、研究公司、準備題庫、追蹤面試；在職時幫你記錄工作戰績、復盤重要面談、練習技能。每週目標和語音模擬演練則是兩種時候都用得到。全部在同一個頁面，由伺服端內建 Gemini AI 驅動，不用手動貼上 API key。
+個人職涯助理網頁應用（Node.js / Express + Gemini API）。求職時幫你找職缺、分析職缺、研究公司、準備題庫、追蹤面試；在職時幫你記錄工作戰績、復盤重要面談、練習技能。每週目標和語音模擬演練則是兩種時候都用得到。全部在同一個頁面，由伺服端讀取環境變數 `GEMINI_API_KEY` 呼叫 Gemini API（畫面裡不用輸入 API key，但**啟用前需要設定一次 `GEMINI_API_KEY`**，見下方步驟）。
 
 介面有**中文和英文**兩種，右上角一鍵切換（預設跟著瀏覽器語言）；切成英文後，AI 的分析、模擬面試和回饋也都改用英文。
 
@@ -14,19 +14,51 @@
 
 > 截圖用的是範例資料（以網頁版最新畫面重新擷取）。
 
-## 快速開始（不用寫程式，約 5 分鐘）
+## 快速開始（設定 Gemini API key 與啟動）
 
-1. 安裝 [Claude 桌面版](https://claude.ai/download)，用你的 claude.ai 帳號登入（建議 Pro 以上）。
-2. 打開桌面版上方的 **Code** 分頁，選一個空資料夾（例如在「文件」裡新增一個「職涯秘書」資料夾）。
-3. 把下面這段話整段貼上送出，中間跳出詢問時按「允許」：
+這個應用程式由後端伺服器讀取 **`GEMINI_API_KEY`** 呼叫 Gemini（金鑰不會送到瀏覽器、也不需要貼進畫面裡）。啟用前請先完成這三步：
 
-   > 幫我安裝職涯秘書：從 https://github.com/hjoru/career-personal-assistant 下載，讀 install/SKILL.md，照裡面的步驟裝到我的 claude.ai。
+### 步驟 1：取得 Gemini API key
 
-   Claude 會照 repo 裡的[安裝 skill](install/SKILL.md) 建立你的 artifact、驗證，最後給你連結。
+1. 前往 [Google AI Studio — API keys](https://aistudio.google.com/apikey)，用 Google 帳號登入。
+2. 點選 **Create API key**（建立金鑰），選擇或新建一個專案，即可取得一組 Free Tier 免費方案就能用的 API key。
 
-4. 打開它給你的連結，到「我的檔案」**上傳履歷**、寫下想找的工作，就可以開始用了（見下一節）。
+> **小提醒**：Free Tier 金鑰可用於日常分析、評分、JSON 擷取與多輪語音模擬面試。若公司研究或題庫搜尋觸發即時網頁搜尋配額上限（HTTP 429），伺服器會自動改用 AI 既有知識回答，並在內容開頭加上提醒訊息。
 
-把連結加到瀏覽器書籤，之後直接打開就好，不用再開 Code 分頁。遇到問題請看[詳細步驟與常見問題](#怎麼啟用建立你自己的一份)。
+### 步驟 2：設定環境變數 `GEMINI_API_KEY`
+
+依你的使用方式二選一：
+
+- **在 Google AI Studio（不用寫程式）**：
+  1. 打開工作區右上角的 **Settings**（齒輪圖示）→ **Secrets**。
+  2. 新增一筆 Secret：名稱填 `GEMINI_API_KEY`，值貼上剛剛複製的 API key，儲存後重新啟動預覽。
+- **在本機電腦執行（Node.js 22+）**：
+  ```bash
+  git clone https://github.com/hjoru/career-personal-assistant.git
+  cd career-personal-assistant
+  cp .env.example .env
+  # 用編輯器打開 .env，填入：GEMINI_API_KEY=你的金鑰
+  npm install
+  npm run build
+  node --env-file=.env server.js
+  ```
+  啟動後打開瀏覽器前往 `http://localhost:3000`。也可以不建 `.env`，直接執行 `GEMINI_API_KEY=你的金鑰 npm run dev`。
+
+> **為什麼這裡沒有附上 Google AI Studio 後台截圖？** 設定介面涉及個人專案 ID 與帳號資訊，為避免誤露私密資訊，這裡僅放本應用程式的實際狀態截圖；在 AI Studio 找到 **Settings → Secrets** 後填入 `GEMINI_API_KEY` 即可。
+
+### 步驟 3：到「我的檔案」確認連線狀態
+
+打開應用程式後切到「我的檔案」，最上方的 **AI 設定** 卡片會顯示目前伺服器是否讀到 `GEMINI_API_KEY`：
+
+- **尚未設定**（灰點）：代表環境變數還沒設定或尚未重啟伺服器。
+
+  ![尚未設定 GEMINI_API_KEY 時的畫面](docs/screenshots/api-key-missing.png)
+
+- **設定完成**（綠點）：會顯示目前啟用的雙模型分流（`gemini-3.5-flash-lite` 負責快速擷取與評分，`gemini-helium` 負責模擬面試與深度分析），就可以開始使用所有 AI 功能了。
+
+  ![已設定 GEMINI_API_KEY 後的正常畫面](docs/screenshots/api-key-ready.png)
+
+接著在同一個頁面完成上傳履歷、寫下想找的工作與（選用）連結 Gmail，見下一節與[詳細說明與常見問題](#怎麼啟用與常見問題)。
 
 ### 第一件事：上傳履歷
 
@@ -51,7 +83,7 @@
 
 之後有新的工作成果，記在「工作戰績」就好，它們會跟履歷一起被參考，不用每次都重新上傳履歷。
 
-履歷檔只在你的瀏覽器裡讀成文字，**原始檔不會上傳**，文字存在你自己的 artifact 資料庫，只有你看得到。
+履歷檔只在你的瀏覽器裡讀成文字，**原始檔不會上傳**，文字存在你瀏覽器的 IndexedDB，只有這台裝置看得到。
 
 ## 有哪些功能
 
@@ -265,74 +297,48 @@
 - 公司研究：「多查台灣的員工評價」、「加一段這家公司的主要競爭對手」。
 - 週檢討：「口吻嚴格一點，不要安慰我」。
 
-**在 artifact 裡改**
+**在網頁版裡改**
 - 選一個 skill，直接改內容後按「儲存」，下次用到就照你的版本做；畫面會標「已自訂」。
 - 「還原成預設」會回到 repo 裡的 SKILL.md；也可以下載或匯入 SKILL.md。
 - 你改的是「怎麼做」。程式會另外附上資料（你的檔案、逐字稿、公司和職缺等）和要回傳的格式（JSON 欄位），這兩部分不能改，所以改了指示也不會讓畫面壞掉。
 - 改面試官角色或嚴苛程度時，保留 `- **標籤**（代碼）：說明` 的格式，代碼要跟選單一樣，程式才找得到。
 
-**單獨拿去用**：每份 SKILL.md 都是完整的 Claude skill，可以放進 Claude Code 的 `~/.claude/skills/<名稱>/`，或在 claude.ai 的「設定 → 功能 → Skills」上傳，不用這個 artifact 也能用（例如直接在對話裡請 Claude 模擬面試）。標題有「（獨立使用時）」的段落只在單獨使用時生效，artifact 會略過。
+**單獨拿去用**：每份 `SKILL.md` 都是標準的 Markdown 指令檔，也可以複製到其他支援自訂指示的 AI 工具裡使用。標題有「（獨立使用時）」的段落只在單獨使用時生效，網頁版會略過。
 
 **英文版**：每個 skill 另有一份 `SKILL.en.md`。介面切成英文時用英文版，你在英文介面改過的指示也會分開存，不會蓋掉中文版。
 
-**改預設版本**：改 `skills/<名稱>/SKILL.md`（或 `SKILL.en.md`）後執行 `node scripts/build-skills.mjs`，它會重新產生 `artifact/skills.js`，再更新 artifact。測試會檢查兩者是否一致。
+**改預設版本**：改 `skills/<名稱>/SKILL.md`（或 `SKILL.en.md`）後執行 `node scripts/build-skills.mjs`，它會重新產生 `artifact/skills.js`，再執行 `npm run build` 更新網頁版。測試會檢查兩者是否一致。
 
-## 怎麼啟用（建立你自己的一份）
+## 怎麼啟用與常見問題
 
-每個人要建立**自己的一份** artifact，資料才會存在你自己的帳號裡。直接打開別人的 artifact 連結是不能用的：資料庫設定成只有擁有者能讀寫，別人打開只看得到空殼、也存不了資料（這也是為了讓每個人的履歷和面試紀錄保持私密）。
+這個專案現在以 **網頁版（Node.js / Express + 瀏覽器 IndexedDB + Gemini API）** 執行，資料預設存在你自己瀏覽器的 IndexedDB，不會上傳給其他人。
 
 ### 你需要
 
-- claude.ai 帳號（Pro 以上比較夠用；分析和模擬面試都會用到你的 Claude 額度）
-- Claude Code，用同一個 claude.ai 帳號登入，而且能使用 Claude Artifacts 的工具（用來把檔案建立成你的 artifact）。不用另外安裝：[Claude 桌面版](https://claude.ai/download)上方的 **Code** 分頁就是 Claude Code。
-
-### 方法一：Claude 桌面版（不用碰終端機）
-
-就是上面的[快速開始](#快速開始不用寫程式約-5-分鐘)。如果 Claude 沒辦法自己下載，可以手動下載：
-
-1. 到 [GitHub 頁面](https://github.com/hjoru/career-personal-assistant)，按綠色的 **Code → Download ZIP**，解壓縮。
-2. 在桌面版的 **Code** 分頁選剛剛解壓縮出來的資料夾。
-3. 貼上下面「方法二」第 2 步那段話。
-
-### 方法二：終端機
-
-1. 下載這個 repo，在資料夾裡打開 Claude Code：
-
-   ```bash
-   git clone https://github.com/hjoru/career-personal-assistant.git
-   cd career-personal-assistant
-   claude
-   ```
-
-2. 跟 Claude Code 說：
-
-   > 把 `artifact/` 裡的 index.html、app.js、lib.js、pii.js、skills.js、i18n.js、i18n-en.js 建立成我的 artifact，標題「職涯秘書 Career Personal Assistant」，然後照 `artifact/capabilities.json` 宣告 capabilities。
-
-   它會回你一個 `claude.ai/artifact/...` 連結。這份 artifact 一開始只有你看得到。
-
-3. 打開連結，到「我的檔案」：上傳履歷、寫下想找的工作，再按「請 Claude 整理」產生個人檔案摘要。第一次用到 Claude、Gmail、Google 試算表時，claude.ai 會問你要不要允許。
+- **Gemini API key**：在 [Google AI Studio](https://aistudio.google.com/apikey) 建立（Free Tier 即可使用），並依上方[快速開始](#快速開始設定-gemini-api-key-與啟動)設定到 `GEMINI_API_KEY`。
+- **現代瀏覽器**：Chrome、Edge 或 Safari 皆可；若要使用語音模擬演練或口說復盤，建議使用支援麥克風辨識的 Chrome 或 Edge。
+- **Node.js 22+**：僅在你想於本機電腦自行啟動時需要；若直接在 Google AI Studio 預覽或發布，平台會負責執行環境。
 
 ### 常見問題
 
-- **Claude Code 是什麼？要付費嗎？** 它是 Claude 處理檔案的模式，桌面版的 Code 分頁就是。用的是你原本 claude.ai 方案的額度，不用另外付費，也不用 API key。
-- **跳出很多「要不要允許」？** 建立 artifact、讀檔案時都會問，按允許即可。它只會動你選的那個資料夾。
-- **建立好之後還需要 Claude Code 嗎？** 不需要。之後只要打開 artifact 連結，在 claude.ai 網頁或桌面版都能用。只有更新版本時才會再用到。
-- **可以分享給朋友用嗎？** 把這份 README 傳給他，請他照快速開始建立自己的一份。直接給他你的 artifact 連結，他看不到你的資料，也存不了自己的資料。
-- **手機可以用嗎？** 可以，用手機瀏覽器打開連結並登入 claude.ai；語音模擬演練建議用電腦的 Chrome 或桌面版。
-- **資料會被別人看到嗎？** 不會，只有你自己的帳號能讀寫。詳見[資料存在哪裡](#資料存在哪裡)。
+- **為什麼不在畫面裡直接輸入 API key？** 把 `GEMINI_API_KEY` 放在伺服端環境變數（如 AI Studio 的 **Settings > Secrets** 或本機 `.env`）可以避免金鑰暴露在前端網頁與瀏覽器 `localStorage` 中，比較安全。
+- **金鑰是 Free Tier，公司研究或題庫搜尋出現額度錯誤怎麼辦？** Google Search grounding 即時網頁搜尋在 Free Tier 有較嚴格的配額限制（HTTP 429）。遇到時伺服端會自動改用 AI 既有知識回答，並在開頭加上提醒（此時不會附即時來源連結）。
+- **換電腦或清除瀏覽器快取，資料會不見嗎？** 會，因為資料預設保存在這台裝置的瀏覽器 IndexedDB。建議定期到「我的檔案 → AI 設定 → **備份資料**」按「匯出備份」存下 JSON 檔，需要時再匯入。
+- **可以分享給別人用嗎？** 可以分享部署連結或這個 GitHub repo。每個人的履歷、面試紀錄和工作戰績各自存在自己的瀏覽器裡，不會互相看到；但若部署在同一個伺服器上，AI 呼叫會共用該伺服器設定的 `GEMINI_API_KEY`。
+- **手機可以用嗎？** 可以，手機瀏覽器會自動切換到底部圖示導覽列；語音模擬演練建議使用桌面版 Chrome 或 Edge 體驗較佳。
+- **怎麼跑測試？** 在專案根目錄執行 `npm test`（共 30 項單元測試，驗證追蹤表解析、LeetCode 複習排程、SKILL.md 一致性與 HIPAA 個資遮罩邏輯）。
 
 ### 選用的連接
 
 | 想用的功能 | 要做的事 |
 |---|---|
-| 從 Gmail 更新機會追蹤、讀職缺通知信 | 在 claude.ai 的「設定 → 連接器」連上 **Gmail** |
-| 從 Google 試算表匯入每週追蹤 | 在 claude.ai 連上 **Google Sheets**，到「我的檔案 → 其他設定」貼上試算表連結 |
-| 同步 LeetCode、匯入 claude.ai 分享連結 | 安裝 [Claude in Chrome](https://claude.ai/chrome)。頁面會給你一段指令，貼到 Chrome 的 Claude 側邊欄執行，結果會自動寫回職涯秘書 |
-| 語音模擬演練、用說的復盤 | 用 Chrome 或新版 Claude 桌面版打開 artifact，允許麥克風 |
+| 從 Gmail 更新機會追蹤、讀職缺通知信 | 在「我的檔案」、「職缺與公司」或「機會追蹤」點 **Sign in with Google**，授權唯讀存取 Gmail（token 僅保留於記憶體，不寫入 localStorage） |
+| 語音模擬演練、用說的復盤 | 使用 Chrome 或 Edge 開啟並允許麥克風權限；無法使用語音的環境一樣可以打字作答 |
+| 匯出／匯入本機資料備份 | 到「我的檔案 → AI 設定 → 備份資料」下載或上傳 JSON 備份檔 |
 
 ### 之後要更新版本
 
-repo 有新版本時，`git pull` 之後在 Claude Code 說「用 `artifact/` 的檔案更新我的職涯秘書 artifact」，並給它你的 artifact 連結。資料存在 artifact 的資料庫裡，更新程式不會影響資料；你在 artifact 裡改過的 AI 指示也會保留，沒改過的會換成新版的 SKILL.md。
+本機執行時，`git pull` 之後重新執行 `npm install && npm run build`，再啟動 `node --env-file=.env server.js` 即可。你的資料存在瀏覽器 IndexedDB，更新程式不會覆蓋原本的資料。
 
 ## 資料存在哪裡
 
@@ -370,28 +376,26 @@ repo 有新版本時，`git pull` 之後在 Claude Code 說「用 `artifact/` �
 ## 開發
 
 ```
+server.js            Express 伺服端入口：靜態網頁、/api/ai/status 與 /api/ai/generate（Gemini Interactions API + 雙模型分流 + 搜尋 429 備援）
+.env.example         環境變數範本（GEMINI_API_KEY=）
 artifact/
   index.html         頁面與樣式
-  app.js             所有頁面的邏輯（呼叫 Claude、Gmail、資料庫）
+  app.js             所有頁面的邏輯（呼叫 AI、Gmail、資料庫）
   lib.js             不依賴瀏覽器的計算：追蹤表解析、LeetCode 複習排程、弱項統計等
   lib.test.js        lib.js 的測試：node --test artifact/lib.test.js
   pii.js             送給 AI 前的個資遮罩：找出個資、換成代號、回覆再換回
   pii.test.js        pii.js 的測試（全部是虛構資料）：node --test artifact/pii.test.js
   skills.js          由 skills/*/SKILL.md 與 SKILL.en.md 產生的預設 AI 指示（不要手改）
-  i18n.js            中英切換：依對照表翻譯畫面上的文字，英文介面時請 Claude 用英文回答
+  i18n.js            中英切換：依對照表翻譯畫面上的文字，英文介面時請 AI 用英文回答
   i18n-en.js         英文對照表（key 是畫面上的中文原文）
-  capabilities.json  artifact 要宣告的 capabilities
-skills/              每個分析功能的 SKILL.md 與英文版 SKILL.en.md（artifact 的預設 AI 指示）
-install/             安裝 skill：AI 代理照 SKILL.md 把職涯秘書裝到使用者選的平台
-  platforms/         每個平台一份安裝步驟、驗證與限制
-web/                 網頁版的執行環境（使用者自備 API key），見 web/README.md
-  canvas/canvas.html Gemini Canvas 的載入頁（由 scripts/build-canvas.mjs 產生）
-.github/workflows/   pages.yml：手動把網頁版部署到 GitHub Pages
+skills/              每個分析功能的 SKILL.md 與英文版 SKILL.en.md（預設 AI 指示）
+web/
+  runtime/           網頁版執行環境（IndexedDB 資料庫、AI 呼叫、Gmail OAuth 唯讀整合、語音、AI 設定 UI）
+  dist/              由 scripts/build-web.mjs 產生（勿手改）
 scripts/
   build-skills.mjs   把 skills/ 打包成 artifact/skills.js
-  build-web.mjs      產生網頁版 web/dist/
-  build-canvas.mjs   產生 Gemini Canvas 的載入頁
-docs/screenshots/    README 的截圖（範例資料；en/ 是英文版）
+  build-web.mjs      產生網頁版 web/dist/（並將介面文案統一轉為中性的「AI」）
+docs/screenshots/    README 的截圖（範例資料）
 ```
 
 ## 授權

@@ -59,7 +59,7 @@ ${BACKUP}
 
 const CARD = `
 <div class="card sec" id="web-ai-card">
-  <div class="card-head" style="margin-bottom:8px"><span class="tile t2" aria-hidden="true">✦</span><div><h2>AI 設定</h2><p class="cap">已切換為內建預設 AI（Gemini），直接由伺服器呼叫，不用手動貼上 API key。</p></div></div>
+  <div class="card-head" style="margin-bottom:8px"><span class="tile t2" aria-hidden="true">✦</span><div><h2>AI 設定</h2><p class="cap">由伺服器讀取環境變數 <code>GEMINI_API_KEY</code> 呼叫 Gemini，畫面裡不用輸入 API key。尚未設定時請到 Settings &gt; Secrets（或本機執行時帶入環境變數）設定。</p></div></div>
   <div class="gmail-bar" style="margin-top:6px"><div class="gmail-info"><span class="gmail-dot" id="web-ai-dot"></span><span id="web-ai-status">正在檢查預設 AI…</span></div></div>
   <div style="margin-top:14px">
     <h3 style="font-size:14px;margin:0 0 6px">Gmail 連線（唯讀）</h3>
