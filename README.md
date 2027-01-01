@@ -14,13 +14,22 @@
 
 > 截圖用的是範例資料（以網頁版最新畫面重新擷取）。
 
-## 快速開始（設定 Gemini API key 與啟動）
+## 快速開始（從 GitHub 匯入 Google AI Studio 並部署）
 
-這個應用程式由後端伺服器讀取 **`GEMINI_API_KEY`** 呼叫 Gemini（金鑰不會送到瀏覽器、也不需要貼進畫面裡）。啟用前請先完成這三步：
+這個應用程式運行於 Google AI Studio，由後端伺服器讀取 **`GEMINI_API_KEY`** 呼叫 Gemini（金鑰不會送到瀏覽器、也不需要貼進畫面裡）。啟用與部署只要五步：
 
-### 步驟 1：取得 Gemini API key
+### 步驟 1：從 GitHub 匯入 repo 到 Google AI Studio
 
-1. 前往 [Google AI Studio — API keys](https://aistudio.google.com/apikey)，用 Google 帳號登入。
+1. 前往 [Google AI Studio](https://aistudio.google.com/)，用 Google 帳號登入，在左側選單點選 **BUILD → New app**。
+2. 在輸入框點選 **`+`（Add）** → **Import from GitHub**：
+
+   ![Google AI Studio Import from GitHub 畫面](docs/screenshots/aistudio-import-github.png)
+
+3. 貼上或選擇這個 repo（`https://github.com/hjoru/career-personal-assistant`），點選 **Import repository**，等待匯入與建置完成，右側就會出現即時預覽。
+
+### 步驟 2：取得 Gemini API key
+
+1. 前往 [Google AI Studio — API keys](https://aistudio.google.com/apikey)。
 2. 點選 **Create a new project** / **Create API key**（建立金鑰），即可取得一組 Free Tier 免費方案就能用的 API key：
 
    ![Google AI Studio Projects 畫面（已去識別化）](docs/screenshots/aistudio-projects.png)
@@ -29,13 +38,13 @@
 
 > **小提醒**：Free Tier 金鑰可用於日常分析、評分、JSON 擷取與多輪語音模擬面試。若公司研究或題庫搜尋觸發即時網頁搜尋配額上限（HTTP 429），伺服器會自動改用 AI 既有知識回答，並在內容開頭加上提醒訊息。
 
-### 步驟 2：在 Google AI Studio 設定 `GEMINI_API_KEY`
+### 步驟 3：在 Google AI Studio 設定 `GEMINI_API_KEY`
 
-1. 打開工作區右上角的 **Settings**（齒輪圖示）→ **Secrets**。
+1. 打開工作區右上角的 **Settings**（齒輪圖示 `⚙️`）→ **Secrets**。
 2. 新增一筆 Secret：名稱填 `GEMINI_API_KEY`，值貼上剛剛複製的 API key。
 3. 儲存後重新啟動預覽即可。
 
-### 步驟 3：到「我的檔案」確認連線狀態
+### 步驟 4：到「我的檔案」確認連線狀態
 
 打開應用程式後切到「我的檔案」，最上方的 **AI 設定** 卡片會顯示目前是否讀到 `GEMINI_API_KEY`：
 
@@ -47,7 +56,12 @@
 
   ![已設定 GEMINI_API_KEY 後的正常畫面](docs/screenshots/api-key-ready.png)
 
-接著在同一個頁面完成上傳履歷、寫下想找的工作與（選用）連結 Gmail，見下一節與[詳細說明與常見問題](#怎麼啟用與常見問題)。
+### 步驟 5：部署（Publish）與同步 GitHub
+
+- **部署上線**：在右側預覽確認運作正常後，點選工具列的 **Publish** 發布即可取得可隨時開啟或分享的網址。
+- **後續更新與同步**：在右上角 **Settings**（`⚙️`）→ **GitHub** 可以推送或拉取最新改動。
+
+接著在「我的檔案」完成上傳履歷、寫下想找的工作與（選用）連結 Gmail，見下一節與[詳細說明與常見問題](#怎麼啟用與常見問題)。
 
 ### 第一件事：上傳履歷
 
@@ -304,7 +318,7 @@
 
 ### 你需要
 
-- **Gemini API key**：在 [Google AI Studio](https://aistudio.google.com/apikey) 建立（Free Tier 即可使用），並依上方[快速開始](#快速開始設定-gemini-api-key-與啟動)設定到 **Settings > Secrets** 的 `GEMINI_API_KEY`。
+- **Gemini API key**：在 [Google AI Studio](https://aistudio.google.com/apikey) 建立（Free Tier 即可使用），並依上方[快速開始](#快速開始從-github-匯入-google-ai-studio-並部署)設定到 **Settings > Secrets** 的 `GEMINI_API_KEY`。
 - **現代瀏覽器**：Chrome、Edge 或 Safari 皆可；若要使用語音模擬演練或口說復盤，建議使用支援麥克風辨識的 Chrome 或 Edge。
 
 ### 常見問題
