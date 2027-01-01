@@ -49,14 +49,6 @@ const BACKUP = `
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="web-export">匯出備份</button><label class="btn sm" for="web-import" style="cursor:pointer">匯入備份</label><input type="file" id="web-import" hidden accept=".json,application/json"><span class="cap" id="web-backup-status" style="margin:0"></span></div>
   </details>`;
 
-// Gemini Canvas 版：AI 由 Canvas 提供，沒有 key 和模型可以設定
-const CANVAS_CARD = `
-<div class="card sec" id="web-ai-card">
-  <div class="card-head" style="margin-bottom:8px"><span class="tile t2" aria-hidden="true">✦</span><div><h2>AI 設定</h2><p class="cap">這個版本在 Gemini Canvas 裡執行，由 Canvas 代為呼叫 Gemini，不用 API key，用的是你登入的 Gemini 帳號。模型由 Canvas 決定，不能指定。</p></div></div>
-  <p class="notice hidden" id="web-memory">這個環境不能存資料：關掉或重新整理頁面，資料就會不見。請常用下面的「匯出備份」存一份，下次打開時再匯入。</p>
-${BACKUP}
-</div>`;
-
 const CARD = `
 <div class="card sec" id="web-ai-card">
   <div class="card-head" style="margin-bottom:8px"><span class="tile t2" aria-hidden="true">✦</span><div><h2>AI 設定</h2><p class="cap">由伺服器讀取 <code>GEMINI_API_KEY</code> 呼叫 Gemini，畫面裡不用輸入 API key。尚未設定時請到 Settings &gt; Secrets 設定。</p></div></div>
@@ -68,17 +60,9 @@ const CARD = `
 ${BACKUP}
 </div>`;
 
-export function mountSettings({ exportAll, importAll, persistent = true }, { canvas = false } = {}) {
+export function mountSettings({ exportAll, importAll }) {
   const md = $("md-card");
   if (!md || $("web-ai-card")) return;
-  if (canvas) {
-    md.insertAdjacentHTML("beforebegin", CANVAS_CARD);
-    md.classList.add("hidden");
-    $("web-memory").classList.toggle("hidden", persistent);
-    hideArtifactOnly();
-    mountBackup(exportAll, importAll);
-    return;
-  }
   md.insertAdjacentHTML("beforebegin", CARD);
 
   // 我的檔案的說明：資料存在瀏覽器，不是 artifact
