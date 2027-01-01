@@ -8,3 +8,7 @@ data/
 docs/articles/
 # 網頁版的產出（node scripts/build-web.mjs 產生）
 web/dist/
+
+# 機敏設定與 AI Studio 上傳的截圖，不放進公開 repo
+firebase-applet-config.json
+public/assets/aistudio/
