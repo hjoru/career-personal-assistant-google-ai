@@ -337,15 +337,15 @@ This version runs on **Google AI Studio (Gemini API + browser IndexedDB)**. By d
 | Voice mock practice, voice debriefs | Open in Chrome or Edge and allow the microphone; where voice isn't available, you can type |
 | Export / import backups | Go to **Profile → AI Settings → Backup data** to download or restore a JSON backup |
 
-### Replace the Firebase project for Gmail sign-in
+### Create your own Firebase config file (for Gmail sign-in)
 
-`firebase-applet-config.json` in this repo points to the original author's Firebase project; **after importing the repo, Gmail sign-in will likely fail for others** due to unauthorized domains or project permissions. To enable Gmail read-only sync, replace it with your own project:
+To avoid shipping the author's project configuration, this repo does **not** include `firebase-applet-config.json` (and it is listed in `.gitignore`). To enable read-only Gmail sync, **create this file yourself** with your own project settings:
 
 1. Create or select a project in the [Firebase Console](https://console.firebase.google.com/) and enable **Authentication → Google**.
 2. Under **Authentication → Settings → Authorized domains**, add your app's domain.
 3. In [Google Cloud Console](https://console.cloud.google.com/), enable the **Gmail API**, and configure the OAuth consent screen with the read-only scope `https://www.googleapis.com/auth/gmail.readonly` and test users.
-4. **Check browser API key restrictions (important)**: in Google Cloud Console under **APIs & Services → Credentials**, verify that the Firebase browser `apiKey` in `firebase-applet-config.json` does **not** allow the Generative Language API and is **not** set to "Unrestricted" — restrict it to only the APIs needed for Firebase sign-in.
-5. Copy your own Firebase Web App config into `firebase-applet-config.json` (`projectId`, `appId`, `apiKey`, `authDomain`, `storageBucket`, `messagingSenderId`, `oAuthClientId`) and restart the app.
+4. **Check browser API key restrictions (important)**: in Google Cloud Console under **APIs & Services → Credentials**, verify that your Firebase browser `apiKey` does **not** allow the Generative Language API and is **not** set to "Unrestricted" — restrict it to only the APIs needed for Firebase sign-in (e.g., `Identity Toolkit API` and `Token Service API`).
+5. Create `firebase-applet-config.json` in the project root with your own Firebase Web App config (`projectId`, `appId`, `apiKey`, `authDomain`, `storageBucket`, `messagingSenderId`, `oAuthClientId`) and restart the app.
 
 ## Where your data lives
 

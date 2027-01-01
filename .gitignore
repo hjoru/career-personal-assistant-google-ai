@@ -4,6 +4,7 @@ node_modules/
 data/
 .env
 .env.*
+!.env.example
 # 發文用的草稿，不進版控
 docs/articles/
 # 網頁版的產出（node scripts/build-web.mjs 產生）

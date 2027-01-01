@@ -435,6 +435,20 @@ app.use((req, res, next) => {
   res.sendFile(join(distDir, "index.html"));
 });
 
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const rawStatus = Number(err?.status || err?.statusCode || 500);
+  const status = rawStatus >= 400 && rawStatus < 600 ? rawStatus : 500;
+  console.error(err?.message || err);
+  if (status === 413) {
+    return res.status(413).json({ code: "bad_request", message: "內容太大，請精簡後再試。" });
+  }
+  if (status >= 400 && status < 500) {
+    return res.status(status).json({ code: "bad_request", message: "請求格式不正確。" });
+  }
+  res.status(status).json({ code: "api_error", message: "伺服器發生錯誤，請稍後再試。" });
+});
+
 app.listen(port, host, () => {
   console.log(`Career Personal Assistant running at http://${host}:${port}`);
 });

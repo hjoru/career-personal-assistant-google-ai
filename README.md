@@ -341,15 +341,15 @@
 | 語音模擬演練、用說的復盤 | 使用 Chrome 或 Edge 開啟並允許麥克風權限；無法使用語音的環境一樣可以打字作答 |
 | 匯出／匯入資料備份 | 到「我的檔案 → AI 設定 → 備份資料」下載或上傳 JSON 備份檔 |
 
-### 換成你自己的 Firebase 專案（給 Gmail 登入使用）
+### 建立你自己的 Firebase 設定檔（給 Gmail 登入使用）
 
-repo 裡的 `firebase-applet-config.json` 指向原作者的 Firebase 專案；**其他人匯入 repo 後，Gmail 登入很可能會失敗**（網域未授權或專案權限不符）。需要 Gmail 讀信功能時，請改用你自己的設定：
+為了避免公開作者的專案設定，這個 repo **不包含** `firebase-applet-config.json`（且已加入 `.gitignore`）。需要 Gmail 唯讀讀信功能時，請**自行建立這個檔案**並填入你自己的專案設定：
 
 1. 在 [Firebase Console](https://console.firebase.google.com/) 建立或選擇你的專案，啟用 **Authentication → Google** 登入。
 2. 到 **Authentication → Settings → Authorized domains** 加入你的應用程式網域。
 3. 在 [Google Cloud Console](https://console.cloud.google.com/) 啟用 **Gmail API**，並在 OAuth 同意畫面加入 `https://www.googleapis.com/auth/gmail.readonly`（唯讀）權限範圍與測試使用者。
-4. **檢查公開瀏覽器 Key 的限制（重要）**：到 Google Cloud Console 的「**API 和服務 → 憑證**」，確認 `firebase-applet-config.json` 裡那把 Firebase browser `apiKey` **沒有**勾選 Generative Language API（也不要設成「不限制」），只允許 Firebase 登入需要的 API 即可。
-5. 將你自己的 Firebase Web App 設定填入 `firebase-applet-config.json`（保留 `projectId`、`appId`、`apiKey`、`authDomain`、`storageBucket`、`messagingSenderId`、`oAuthClientId` 等欄位）並重新啟動。
+4. **檢查公開瀏覽器 Key 的限制（重要）**：到 Google Cloud Console 的「**API 和服務 → 憑證**」，確認你要填入的 Firebase browser `apiKey` **沒有**勾選 Generative Language API（也不要設成「不限制」），只允許 Firebase 登入需要的 API（例如 `Identity Toolkit API` 與 `Token Service API`）即可。
+5. 在專案根目錄建立 `firebase-applet-config.json`，填入你自己的 Firebase Web App 設定（`projectId`、`appId`、`apiKey`、`authDomain`、`storageBucket`、`messagingSenderId`、`oAuthClientId` 等欄位）並重新啟動。
 
 ## 資料存在哪裡
 
