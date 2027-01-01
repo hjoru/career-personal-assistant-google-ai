@@ -12,12 +12,15 @@ if (!existsSync(join(distDir, "index.html"))) {
 }
 
 const DEFAULT_MODEL = "gemini-helium";
+const FAST_MODEL = "gemini-3.5-flash-lite";
 const TIER_MODELS = {
-  complex: "gemini-helium",
-  default: "gemini-helium",
-  quick: "gemini-3.5-flash-lite",
+  complex: DEFAULT_MODEL,
+  default: DEFAULT_MODEL,
+  quick: FAST_MODEL,
 };
-const ALLOWED_MODELS = new Set(["gemini-helium", "gemini-3.5-flash-lite"]);
+const ALLOWED_MODELS = new Set([DEFAULT_MODEL, FAST_MODEL]);
+const SEARCH_FALLBACK_NOTICE =
+  "> ⚠️ 即時網頁搜尋目前受 Free Tier 配額限制（HTTP 429），以下內容改由 AI 既有知識整理，未附即時來源連結，請自行核實最新資訊。\n\n";
 
 let genaiModulePromise = null;
 async function getGeminiClient() {
@@ -36,6 +39,27 @@ async function getGeminiClient() {
   });
 }
 
+function selectModel({ opts = {}, json = false, stream = false, turns = [] }) {
+  const requestedModel = typeof opts.model === "string" ? opts.model.trim() : "";
+  if (ALLOWED_MODELS.has(requestedModel)) return requestedModel;
+  if (opts.modelTier === "quick") return FAST_MODEL;
+  if (opts.modelTier === "complex") return DEFAULT_MODEL;
+  if (opts.webSearch) return DEFAULT_MODEL;
+  // Route structured extraction / scoring / classification JSON tasks to the fast model
+  if (json && opts.effort !== "high") return FAST_MODEL;
+  // Single-turn non-streaming low-effort tasks also benefit from the fast model
+  if (!stream && opts.effort === "low" && (!Array.isArray(turns) || turns.length <= 1)) {
+    return FAST_MODEL;
+  }
+  return DEFAULT_MODEL;
+}
+
+function isQuotaOrRateError(err) {
+  const status = Number(err?.status || err?.statusCode || 0);
+  const message = err?.message || String(err);
+  return status === 429 || /RESOURCE_EXHAUSTED|exceeded your current quota|rate[ _-]?limit/i.test(message);
+}
+
 function buildInteractionInput(turns, images) {
   const cleanTurns = (Array.isArray(turns) ? turns : [])
     .map((t) => ({
@@ -52,7 +76,6 @@ function buildInteractionInput(turns, images) {
     .filter((img) => img && typeof img.data === "string" && typeof img.mimeType === "string")
     .slice(0, 4);
 
-  // Single-turn request
   if (cleanTurns.length === 1 && cleanTurns[0].role === "user") {
     if (!validImages.length) {
       return cleanTurns[0].content;
@@ -67,7 +90,6 @@ function buildInteractionInput(turns, images) {
     ];
   }
 
-  // Multi-turn request using Interactions API step format
   return cleanTurns.map((t, idx) => {
     const content = [{ type: "text", text: t.content }];
     if (idx === cleanTurns.length - 1 && t.role === "user" && validImages.length) {
@@ -122,7 +144,7 @@ function mapGeminiError(err, { webSearch = false } = {}) {
       message: "Gemini API key 無效或沒有權限，請到 Settings > Secrets 確認。",
     };
   }
-  if (status === 429 || /RESOURCE_EXHAUSTED|exceeded your current quota|rate[ _-]?limit/i.test(message)) {
+  if (isQuotaOrRateError(err)) {
     if (webSearch) {
       return {
         status: 429,
@@ -170,32 +192,34 @@ app.get("/api/ai/status", (req, res) => {
     available: Boolean(process.env.GEMINI_API_KEY),
     provider: "builtin",
     defaultModel: DEFAULT_MODEL,
+    fastModel: FAST_MODEL,
     tiers: TIER_MODELS,
   });
 });
 
 app.post("/api/ai/generate", async (req, res) => {
   const { turns, images, opts = {}, json = false, stream = false } = req.body || {};
-  const requestedModel = typeof opts.model === "string" ? opts.model.trim() : "";
-  const model = ALLOWED_MODELS.has(requestedModel)
-    ? requestedModel
-    : TIER_MODELS[opts.modelTier] || DEFAULT_MODEL;
+  const model = selectModel({ opts, json, stream, turns });
+  const wantsWebSearch = Boolean(opts.webSearch);
 
-  const params = {
+  const baseParams = {
     model,
     input: buildInteractionInput(turns, images),
     store: false,
   };
-
-  if (opts.webSearch) {
-    params.tools = [{ type: "google_search" }];
-  } else if (json) {
-    params.response_format = { type: "text", mime_type: "application/json" };
-  }
-
   if (opts.effort && ["low", "medium", "high"].includes(opts.effort)) {
-    params.generation_config = { thinking_level: opts.effort };
+    baseParams.generation_config = { thinking_level: opts.effort };
   }
+
+  const withSearchParams = wantsWebSearch
+    ? { ...baseParams, tools: [{ type: "google_search" }] }
+    : json
+      ? { ...baseParams, response_format: { type: "text", mime_type: "application/json" } }
+      : baseParams;
+
+  const fallbackParams = json
+    ? { ...baseParams, response_format: { type: "text", mime_type: "application/json" } }
+    : baseParams;
 
   if (stream && !json) {
     res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
@@ -212,37 +236,60 @@ app.post("/api/ai/generate", async (req, res) => {
       if (!res.writableEnded) clientClosed = true;
     });
 
-    try {
+    const runStream = async (params, prefix = "") => {
       const ai = await getGeminiClient();
       const s = await ai.interactions.create({ ...params, stream: true });
       let text = "";
       let finalInteraction = null;
+      let sentPrefix = false;
       for await (const event of s) {
         if (clientClosed || res.writableEnded) break;
         if (event.event_type === "step.delta" && event.delta?.type === "text" && event.delta.text) {
+          if (prefix && !sentPrefix) {
+            sentPrefix = true;
+            text += prefix;
+            writeEvent({ delta: prefix });
+          }
           text += event.delta.text;
           writeEvent({ delta: event.delta.text });
         } else if (event.event_type === "interaction.completed") {
           finalInteraction = event.interaction || null;
         }
       }
-      if (!clientClosed) {
-        if (!text.trim() && finalInteraction?.output_text) {
-          text = finalInteraction.output_text;
+      if (!text.trim() && finalInteraction?.output_text) {
+        text = (prefix || "") + finalInteraction.output_text;
+      }
+      return { text, finalInteraction };
+    };
+
+    try {
+      let result;
+      let usedFallback = false;
+      try {
+        result = await runStream(withSearchParams);
+      } catch (err) {
+        if (wantsWebSearch && isQuotaOrRateError(err) && !clientClosed) {
+          usedFallback = true;
+          result = await runStream(fallbackParams, SEARCH_FALLBACK_NOTICE);
+        } else {
+          throw err;
         }
-        if (!text.trim()) {
+      }
+      if (!clientClosed) {
+        if (!result.text.trim()) {
           writeEvent({ error: { code: "empty_completion", message: "Empty response from Gemini." } });
         } else {
           writeEvent({
             done: true,
-            text,
-            sources: extractSources(finalInteraction),
+            text: result.text,
+            sources: usedFallback ? [] : extractSources(result.finalInteraction),
             modelApplied: model,
+            webSearchFallback: usedFallback,
           });
         }
       }
     } catch (err) {
-      const mapped = mapGeminiError(err, { webSearch: Boolean(opts.webSearch) });
+      const mapped = mapGeminiError(err, { webSearch: wantsWebSearch });
       writeEvent({ error: { code: mapped.code, message: mapped.message } });
     } finally {
       if (!res.writableEnded) res.end();
@@ -252,18 +299,33 @@ app.post("/api/ai/generate", async (req, res) => {
 
   try {
     const ai = await getGeminiClient();
-    const interaction = await ai.interactions.create(params);
-    const text = interaction?.output_text || "";
+    let interaction;
+    let usedFallback = false;
+    try {
+      interaction = await ai.interactions.create(withSearchParams);
+    } catch (err) {
+      if (wantsWebSearch && isQuotaOrRateError(err)) {
+        usedFallback = true;
+        interaction = await ai.interactions.create(fallbackParams);
+      } else {
+        throw err;
+      }
+    }
+    let text = interaction?.output_text || "";
     if (!text.trim()) {
       return res.status(502).json({ code: "empty_completion", message: "Empty response from Gemini." });
     }
+    if (usedFallback && !json) {
+      text = SEARCH_FALLBACK_NOTICE + text;
+    }
     res.json({
       text,
-      sources: extractSources(interaction),
+      sources: usedFallback ? [] : extractSources(interaction),
       modelApplied: model,
+      webSearchFallback: usedFallback,
     });
   } catch (err) {
-    const mapped = mapGeminiError(err, { webSearch: Boolean(opts.webSearch) });
+    const mapped = mapGeminiError(err, { webSearch: wantsWebSearch });
     res.status(mapped.status).json({ code: mapped.code, message: mapped.message });
   }
 });

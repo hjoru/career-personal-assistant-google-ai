@@ -8,7 +8,7 @@
     "dev": "node scripts/build-web.mjs && node server.js",
     "start": "node server.js",
     "test": "node --test artifact/lib.test.js artifact/pii.test.js",
-    "lint": "node --check server.js && node --check scripts/build-web.mjs && node --check artifact/app.js && node --check artifact/lib.js && node --check artifact/pii.js && node --check web/runtime/ai.js && node --check web/runtime/gmail.js && node --check web/runtime/main.js && node --check web/runtime/settings-ui.js"
+    "lint": "node --check server.js && node --check scripts/build-web.mjs && node --check artifact/app.js && node --check artifact/lib.js && node --check artifact/pii.js && node --check web/runtime/ai.js && node --check web/runtime/gmail.js && node --check web/runtime/main.js && node --check web/runtime/settings-ui.js && node --check web/runtime/speech.js"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

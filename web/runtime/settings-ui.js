@@ -1,5 +1,5 @@
-// 網頁版才有的畫面：「我的檔案」最上面的 AI 設定（選 Claude / Gemini、貼 API key）、資料備份，
-// 還沒設定 key 時的提醒，以及藏起 artifact 才能用的功能（靠 Claude in Chrome 寫回資料庫的那些）。
+// 網頁版才有的畫面：「我的檔案」最上面的 AI 設定、Gmail 連線與資料備份，
+// 以及藏起網頁版不適用的擴充功能區塊。
 import { fetchAiStatus, TIERS } from "./ai.js";
 import { onGmailState, signInGmail, signOutGmail } from "./gmail.js";
 
@@ -91,9 +91,8 @@ export function mountSettings({ exportAll, importAll, persistent = true }, { can
   // 「指定模型」選單換成內建支援的 Gemini 模型
   const pick = $("st-model-pick");
   if (pick) {
-    const keep = [...pick.options].filter((o) => o.value === "" || o.value === "custom").map((o) => o.outerHTML);
     const list = [...new Set(Object.values(TIERS.builtin))];
-    pick.innerHTML = (keep[0] || `<option value="">用上面的等級</option>`) + list.map((id) => `<option value="${id}">${id}</option>`).join("");
+    pick.innerHTML = `<option value="">不指定，用左邊的等級</option>` + list.map((id) => `<option value="${id}">${id}</option>`).join("");
     pick.dispatchEvent(new Event("jh-options"));
   }
 
@@ -105,7 +104,7 @@ export function mountSettings({ exportAll, importAll, persistent = true }, { can
       if (!st || !dot) return;
       if (s.available) {
         dot.classList.add("on");
-        st.textContent = `使用中：${s.defaultModel}（已自動套用預設 AI）`;
+        st.textContent = `使用中：${s.fastModel || "gemini-3.5-flash-lite"}（快速擷取／評分）· ${s.defaultModel}（面試／深度分析）`;
       } else {
         st.textContent = "尚未設定預設 AI，請在 Settings > Secrets 確認 GEMINI_API_KEY。";
       }
@@ -233,11 +232,9 @@ function mountBackup(exportAll, importAll) {
   });
 }
 
-// 藏起只有 claude.ai artifact 能用的功能：它們靠 Claude in Chrome 把資料寫回 artifact 的資料庫
+// 藏起網頁版不適用的功能區塊（依賴瀏覽器擴充寫回外部資料庫）
 function hideArtifactOnly() {
-  for (const h of document.querySelectorAll(".card h2")) {
-    if (h.textContent.trim() === "從 LeetCode 自動同步") h.closest(".card")?.classList.add("hidden");
-  }
+  $("lc-sync-copy")?.closest(".card")?.classList.add("hidden");
   $("ci-links")?.parentElement?.classList.add("hidden");
   $("ls-chrome")?.closest("div[style]")?.classList.add("hidden");
 }

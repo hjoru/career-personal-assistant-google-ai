@@ -1,57 +1,33 @@
-// 網頁版呼叫 AI：預設走伺服端內建的 Gemini AI（/api/ai/generate），不需要使用者貼 API key。
+// 網頁版呼叫 AI：走伺服端內建的 Gemini AI（/api/ai/generate），不需要使用者貼 API key。
 // 介面跟 artifact 的 sample 一樣：
 //   sample(輸入, { onText, signal, webSearch, images, effort, model, modelTier }) -> { text, sources, modelApplied }
 //   sample.json(輸入, 同上) -> 解析好的 JSON
 //   sample.limits() -> { webSearch, images }
 // 輸入可以是一段文字，或對話陣列 [{ role: "user" | "assistant", content: "..." }]。
 
-const ANTHROPIC_SDK = "https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.25.0/+esm";
 const STORE = "jh-ai";
 
 export const TIERS = {
   builtin: { complex: "gemini-helium", default: "gemini-helium", quick: "gemini-3.5-flash-lite" },
-  claude: { complex: "claude-fable-5-2", default: "claude-opus-5-6", quick: "claude-haiku-5-5" },
 };
 export const PROVIDERS = {
   builtin: { name: "預設 AI（Gemini）", prefix: "gemini-" },
-  claude: { name: "Claude", keyUrl: "https://platform.claude.com/settings/keys", prefix: "claude-" },
 };
 
 const err = (code, message) => Object.assign(new Error(message || code), { code });
 
 export function loadConfig() {
-  try {
-    const c = JSON.parse(localStorage.getItem(STORE) || "{}");
-    const keys = c.keys && typeof c.keys === "object" ? c.keys : {};
-    // 預設使用伺服端內建 Gemini AI；只有之前明確設定過 Claude key 且選了 claude 時才沿用
-    if (c.provider === "claude" && keys.claude) {
-      return { provider: "claude", keys };
-    }
-    return { provider: "builtin", keys };
-  } catch {
-    return { provider: "builtin", keys: {} };
-  }
+  return { provider: "builtin", keys: {} };
 }
 
-export function saveConfig(c) {
-  localStorage.setItem(STORE, JSON.stringify({ provider: c.provider, keys: c.keys }));
+export function saveConfig() {
+  try { localStorage.removeItem(STORE); } catch {}
 }
 
 export async function fetchAiStatus() {
   const res = await fetch("/api/ai/status", { cache: "no-store" });
   if (!res.ok) throw err("api_error", `HTTP ${res.status}`);
   return res.json();
-}
-
-function pickModel(provider, opts) {
-  const m = String(opts.model || "");
-  if (m && m.startsWith(PROVIDERS[provider].prefix)) {
-    if (provider !== "builtin" || Object.values(TIERS.builtin).includes(m)) {
-      return { model: m, fromTier: false };
-    }
-  }
-  const tier = TIERS[provider][opts.modelTier] ? opts.modelTier : "default";
-  return { model: TIERS[provider][tier], fromTier: true };
 }
 
 export async function toBase64(blob) {
@@ -167,80 +143,13 @@ async function builtinSample(model, input, opts, { json } = {}) {
   };
 }
 
-// ── 舊有 BYOK Claude 相容（僅在 localStorage 已有 Claude key 時使用） ──
-let anthropicMod = null;
-async function claudeSample(key, model, input, opts, { json } = {}) {
-  anthropicMod ||= await import(ANTHROPIC_SDK);
-  const Anthropic = anthropicMod.default;
-  const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
-
-  const turns = asTurns(input);
-  const messages = turns.map((t) => ({ role: t.role, content: t.content }));
-  const images = (opts.images || []).filter((b) => IMG_TYPES.includes(b?.type)).slice(0, 4);
-  if (images.length) {
-    const blocks = [];
-    for (const b of images) blocks.push({ type: "image", source: { type: "base64", media_type: b.type, data: await toBase64(b) } });
-    messages[messages.length - 1] = { role: messages.at(-1).role, content: [...blocks, { type: "text", text: messages.at(-1).content }] };
-  }
-
-  const params = { model, max_tokens: 64000, messages };
-  if (/^claude-(fable|mythos|opus-5|sonnet-5|haiku-5|opus-4-[5-8])/.test(model)) params.output_config = { effort: ["low", "medium", "high"].includes(opts.effort) ? opts.effort : "medium" };
-  if (/^claude-(fable-5|opus-5|sonnet-5-[56])/.test(model)) Object.assign(params, { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" });
-  if (opts.webSearch) params.tools = [{ type: "web_search_20260318", name: "web_search", max_uses: 8 }];
-
-  let text = "";
-  const sources = new Map();
-  let used = model;
-  try {
-    for (let turn = 0; turn < 6; turn++) {
-      const stream = client.beta.messages.stream(params, { signal: opts.signal });
-      stream.on("text", (delta) => { text += delta; if (!json) opts.onText?.({ text }); });
-      const msg = await stream.finalMessage();
-      used = msg.model || used;
-      for (const b of msg.content) {
-        if (b.type === "text") for (const c of b.citations || []) if (c.type === "web_search_result_location" && c.url) sources.set(c.url, { url: c.url, title: c.title || c.url });
-        if (b.type === "web_search_tool_result" && Array.isArray(b.content)) for (const r of b.content) if (r.url && !sources.has(r.url)) sources.set(r.url, { url: r.url, title: r.title || r.url });
-      }
-      if (msg.stop_reason === "refusal") throw err("refused");
-      if (msg.stop_reason === "pause_turn") { params.messages = [...params.messages, { role: "assistant", content: msg.content }]; continue; }
-      break;
-    }
-  } catch (e) {
-    throw claudeError(anthropicMod.default, e, opts.signal);
-  }
-  if (!text.trim()) throw err("empty_completion");
-  return { text, sources: [...sources.values()], modelApplied: used };
-}
-
-function claudeError(A, e, signal) {
-  if (e?.code) return e;
-  if (signal?.aborted || e instanceof A.APIUserAbortError) return err("cancelled");
-  if (e instanceof A.AuthenticationError || e instanceof A.PermissionDeniedError) return err("auth_failed", e.message);
-  if (e instanceof A.NotFoundError) return err("model_not_found", e.message);
-  if (e instanceof A.RateLimitError) return err("rate_limited", e.message);
-  if (e instanceof A.APIConnectionError) return err("network", e.message);
-  if (e instanceof A.APIError) return err("api_error", e.error?.error?.message || e.message);
-  return err("api_error", e?.message || String(e));
-}
-
 // ── 對外的 sample ──
 export function makeAi() {
   async function call(input, opts = {}, extra) {
-    const cfg = loadConfig();
-    if (cfg.provider === "claude" && cfg.keys.claude) {
-      const { model, fromTier } = pickModel("claude", opts);
-      try {
-        return await claudeSample(cfg.keys.claude, model, input, opts, extra);
-      } catch (e) {
-        const fallback = TIERS.claude.default;
-        if (e.code === "model_not_found" && fromTier && model !== fallback) {
-          return claudeSample(cfg.keys.claude, fallback, input, opts, extra);
-        }
-        throw e;
-      }
-    }
-    const { model } = pickModel("builtin", opts);
-    return builtinSample(model, input, opts, extra);
+    const requested = typeof opts.model === "string" && Object.values(TIERS.builtin).includes(opts.model.trim())
+      ? opts.model.trim()
+      : "";
+    return builtinSample(requested, input, opts, extra);
   }
   const sample = (input, opts) => call(input, opts);
   sample.json = async (input, opts = {}) => parseJson((await call(input, opts, { json: true })).text);
