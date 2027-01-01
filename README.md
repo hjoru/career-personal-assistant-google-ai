@@ -4,7 +4,7 @@
 
 **把每一次面試、每一件成果，累積成下一步的籌碼。**
 
-個人職涯助理網頁應用（Node.js / Express + Gemini API）。求職時幫你找職缺、分析職缺、研究公司、準備題庫、追蹤面試；在職時幫你記錄工作戰績、復盤重要面談、練習技能。每週目標和語音模擬演練則是兩種時候都用得到。全部在同一個頁面，由伺服端讀取環境變數 `GEMINI_API_KEY` 呼叫 Gemini API（畫面裡不用輸入 API key，但**啟用前需要設定一次 `GEMINI_API_KEY`**，見下方步驟）。
+個人職涯助理網頁應用（運行於 Google AI Studio，串接 Gemini API）。求職時幫你找職缺、分析職缺、研究公司、準備題庫、追蹤面試；在職時幫你記錄工作戰績、復盤重要面談、練習技能。每週目標和語音模擬演練則是兩種時候都用得到。全部在同一個頁面，由伺服端讀取 `GEMINI_API_KEY` 呼叫 Gemini API（畫面裡不用輸入 API key，但**啟用前需要到 Settings > Secrets 設定一次 `GEMINI_API_KEY`**，見下方步驟）。
 
 介面有**中文和英文**兩種，右上角一鍵切換（預設跟著瀏覽器語言）；切成英文後，AI 的分析、模擬面試和回饋也都改用英文。
 
@@ -21,36 +21,25 @@
 ### 步驟 1：取得 Gemini API key
 
 1. 前往 [Google AI Studio — API keys](https://aistudio.google.com/apikey)，用 Google 帳號登入。
-2. 點選 **Create API key**（建立金鑰），選擇或新建一個專案，即可取得一組 Free Tier 免費方案就能用的 API key。
+2. 點選 **Create a new project** / **Create API key**（建立金鑰），即可取得一組 Free Tier 免費方案就能用的 API key：
+
+   ![Google AI Studio Projects 畫面（已去識別化）](docs/screenshots/aistudio-projects.png)
+
+   > 上圖已將專案名稱、專案 ID 與建立日期去識別化；`Billing Tier` 顯示 **Free tier** 即可開始使用。
 
 > **小提醒**：Free Tier 金鑰可用於日常分析、評分、JSON 擷取與多輪語音模擬面試。若公司研究或題庫搜尋觸發即時網頁搜尋配額上限（HTTP 429），伺服器會自動改用 AI 既有知識回答，並在內容開頭加上提醒訊息。
 
-### 步驟 2：設定環境變數 `GEMINI_API_KEY`
+### 步驟 2：在 Google AI Studio 設定 `GEMINI_API_KEY`
 
-依你的使用方式二選一：
-
-- **在 Google AI Studio（不用寫程式）**：
-  1. 打開工作區右上角的 **Settings**（齒輪圖示）→ **Secrets**。
-  2. 新增一筆 Secret：名稱填 `GEMINI_API_KEY`，值貼上剛剛複製的 API key，儲存後重新啟動預覽。
-- **在本機電腦執行（Node.js 22+）**：
-  ```bash
-  git clone https://github.com/hjoru/career-personal-assistant.git
-  cd career-personal-assistant
-  cp .env.example .env
-  # 用編輯器打開 .env，填入：GEMINI_API_KEY=你的金鑰
-  npm install
-  npm run build
-  node --env-file=.env server.js
-  ```
-  啟動後打開瀏覽器前往 `http://localhost:3000`。也可以不建 `.env`，直接執行 `GEMINI_API_KEY=你的金鑰 npm run dev`。
-
-> **為什麼這裡沒有附上 Google AI Studio 後台截圖？** 設定介面涉及個人專案 ID 與帳號資訊，為避免誤露私密資訊，這裡僅放本應用程式的實際狀態截圖；在 AI Studio 找到 **Settings → Secrets** 後填入 `GEMINI_API_KEY` 即可。
+1. 打開工作區右上角的 **Settings**（齒輪圖示）→ **Secrets**。
+2. 新增一筆 Secret：名稱填 `GEMINI_API_KEY`，值貼上剛剛複製的 API key。
+3. 儲存後重新啟動預覽即可。
 
 ### 步驟 3：到「我的檔案」確認連線狀態
 
-打開應用程式後切到「我的檔案」，最上方的 **AI 設定** 卡片會顯示目前伺服器是否讀到 `GEMINI_API_KEY`：
+打開應用程式後切到「我的檔案」，最上方的 **AI 設定** 卡片會顯示目前是否讀到 `GEMINI_API_KEY`：
 
-- **尚未設定**（灰點）：代表環境變數還沒設定或尚未重啟伺服器。
+- **尚未設定**（灰點）：代表 Secret 還沒設定或尚未重新啟動預覽。
 
   ![尚未設定 GEMINI_API_KEY 時的畫面](docs/screenshots/api-key-missing.png)
 
@@ -311,22 +300,21 @@
 
 ## 怎麼啟用與常見問題
 
-這個專案現在以 **網頁版（Node.js / Express + 瀏覽器 IndexedDB + Gemini API）** 執行，資料預設存在你自己瀏覽器的 IndexedDB，不會上傳給其他人。
+這個版本運行於 **Google AI Studio（Gemini API + 瀏覽器 IndexedDB）**，資料預設存在你自己瀏覽器的 IndexedDB，不會上傳給其他人。
 
 ### 你需要
 
-- **Gemini API key**：在 [Google AI Studio](https://aistudio.google.com/apikey) 建立（Free Tier 即可使用），並依上方[快速開始](#快速開始設定-gemini-api-key-與啟動)設定到 `GEMINI_API_KEY`。
+- **Gemini API key**：在 [Google AI Studio](https://aistudio.google.com/apikey) 建立（Free Tier 即可使用），並依上方[快速開始](#快速開始設定-gemini-api-key-與啟動)設定到 **Settings > Secrets** 的 `GEMINI_API_KEY`。
 - **現代瀏覽器**：Chrome、Edge 或 Safari 皆可；若要使用語音模擬演練或口說復盤，建議使用支援麥克風辨識的 Chrome 或 Edge。
-- **Node.js 22+**：僅在你想於本機電腦自行啟動時需要；若直接在 Google AI Studio 預覽或發布，平台會負責執行環境。
 
 ### 常見問題
 
-- **為什麼不在畫面裡直接輸入 API key？** 把 `GEMINI_API_KEY` 放在伺服端環境變數（如 AI Studio 的 **Settings > Secrets** 或本機 `.env`）可以避免金鑰暴露在前端網頁與瀏覽器 `localStorage` 中，比較安全。
+- **為什麼不在畫面裡直接輸入 API key？** 把 `GEMINI_API_KEY` 放在 AI Studio 的 **Settings > Secrets** 可以避免金鑰暴露在前端網頁與瀏覽器 `localStorage` 中，比較安全。
 - **金鑰是 Free Tier，公司研究或題庫搜尋出現額度錯誤怎麼辦？** Google Search grounding 即時網頁搜尋在 Free Tier 有較嚴格的配額限制（HTTP 429）。遇到時伺服端會自動改用 AI 既有知識回答，並在開頭加上提醒（此時不會附即時來源連結）。
 - **換電腦或清除瀏覽器快取，資料會不見嗎？** 會，因為資料預設保存在這台裝置的瀏覽器 IndexedDB。建議定期到「我的檔案 → AI 設定 → **備份資料**」按「匯出備份」存下 JSON 檔，需要時再匯入。
-- **可以分享給別人用嗎？** 可以分享部署連結或這個 GitHub repo。每個人的履歷、面試紀錄和工作戰績各自存在自己的瀏覽器裡，不會互相看到；但若部署在同一個伺服器上，AI 呼叫會共用該伺服器設定的 `GEMINI_API_KEY`。
+- **可以分享給別人用嗎？** 可以分享部署連結或這個 GitHub repo。每個人的履歷、面試紀錄和工作戰績各自存在自己的瀏覽器裡，不會互相看到；但若共用同一個部署連結，AI 呼叫會共用該環境設定的 `GEMINI_API_KEY`。
 - **手機可以用嗎？** 可以，手機瀏覽器會自動切換到底部圖示導覽列；語音模擬演練建議使用桌面版 Chrome 或 Edge 體驗較佳。
-- **怎麼跑測試？** 在專案根目錄執行 `npm test`（共 30 項單元測試，驗證追蹤表解析、LeetCode 複習排程、SKILL.md 一致性與 HIPAA 個資遮罩邏輯）。
+- **怎麼跑測試？** 執行 `npm test`（共 30 項單元測試，驗證追蹤表解析、LeetCode 複習排程、SKILL.md 一致性與 HIPAA 個資遮罩邏輯）。
 
 ### 選用的連接
 
@@ -334,11 +322,7 @@
 |---|---|
 | 從 Gmail 更新機會追蹤、讀職缺通知信 | 在「我的檔案」、「職缺與公司」或「機會追蹤」點 **Sign in with Google**，授權唯讀存取 Gmail（token 僅保留於記憶體，不寫入 localStorage） |
 | 語音模擬演練、用說的復盤 | 使用 Chrome 或 Edge 開啟並允許麥克風權限；無法使用語音的環境一樣可以打字作答 |
-| 匯出／匯入本機資料備份 | 到「我的檔案 → AI 設定 → 備份資料」下載或上傳 JSON 備份檔 |
-
-### 之後要更新版本
-
-本機執行時，`git pull` 之後重新執行 `npm install && npm run build`，再啟動 `node --env-file=.env server.js` 即可。你的資料存在瀏覽器 IndexedDB，更新程式不會覆蓋原本的資料。
+| 匯出／匯入資料備份 | 到「我的檔案 → AI 設定 → 備份資料」下載或上傳 JSON 備份檔 |
 
 ## 資料存在哪裡
 
