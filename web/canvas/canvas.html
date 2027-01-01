@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>職涯秘書 Career Personal Assistant</title></head>
+<body><p id="jh-boot" style="font:15px/1.6 system-ui,sans-serif;margin:24px">職涯秘書載入中…</p>
+<script>
+const apiKey = "";
+// Gemini Canvas 只接受它目前主推的模型；全部失敗時，把 Canvas 能用的模型名稱加到最前面
+const MODELS = ["gemini-2.5-flash-preview-05-20","gemini-2.5-flash","gemini-3-flash-preview","gemini-3.5-flash","gemini-3.8-flash","gemini-flash-latest"];
+// 程式從這裡載入（hjoru/career-personal-assistant 的 main），跟 claude.ai 版是同一份
+const SRC = "https://cdn.jsdelivr.net/gh/hjoru/career-personal-assistant@main/";
+window.__jhCanvas = {
+  models: MODELS,
+  ask: (model, body, signal) => fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + apiKey, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal }),
+};
+// 不能用 localStorage 的環境：換成只放記憶體的版本，app 才不會壞
+try { localStorage.setItem("jh-probe", "1"); localStorage.removeItem("jh-probe"); } catch (e) {
+  const m = new Map();
+  Object.defineProperty(window, "localStorage", { value: { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), clear: () => m.clear() } });
+}
+(() => { let done; const ready = new Promise((r) => (done = r)); window.__jhRuntime = { ready, done }; window.claude = { use: (cap) => ready.then((rt) => rt.use(cap)) }; })();
+const fail = (e) => { const p = document.getElementById("jh-boot") || document.body.appendChild(document.createElement("p")); p.style.cssText = "font:15px/1.6 system-ui,sans-serif;margin:24px;color:#c0392b"; p.textContent = "職涯秘書載入失敗：" + (e?.message || e) + "。請把這段訊息告訴幫你安裝的人。"; };
+const run = (s) => new Promise((ok, no) => {
+  const el = document.createElement("script");
+  if (s.module) el.type = "module";
+  if (s.src) { el.src = s.src; el.onload = ok; el.onerror = () => no(new Error("載入不了 " + s.src)); } else el.textContent = s.text;
+  document.body.appendChild(el);
+  if (!s.src) ok();
+});
+(async () => {
+  const res = await fetch(SRC + "artifact/index.html");
+  if (!res.ok) throw new Error("讀不到頁面（HTTP " + res.status + "）");
+  const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+  for (const a of doc.documentElement.attributes) document.documentElement.setAttribute(a.name, a.value);
+  for (const el of doc.head.querySelectorAll("style, link")) document.head.appendChild(el);
+  const list = [{ src: SRC + "web/runtime/canvas-main.js", module: true }];
+  for (const s of doc.querySelectorAll("script")) {
+    const src = s.getAttribute("src");
+    if (src) list.push({ src: /^https?:/.test(src) ? src : SRC + "artifact/" + src });
+    else if (s.type !== "module") list.push({ text: s.textContent }); // 只有 artifact 用的熱更新（module）不需要
+    s.remove();
+  }
+  document.body.innerHTML = doc.body.innerHTML;
+  for (const s of list) await run(s);
+  document.dispatchEvent(new Event("DOMContentLoaded"));
+})().catch(fail);
+</script>
+</body></html>

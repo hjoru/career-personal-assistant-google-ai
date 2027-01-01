@@ -1,0 +1,10 @@
+{
+  "name": "職涯秘書 Career Personal Assistant",
+  "description": "Personal career assistant for job scoring, application tracking, company research, interview debriefs, work wins, LeetCode practice, and voice mock interviews.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

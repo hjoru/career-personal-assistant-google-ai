@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>職涯秘書 Career Personal Assistant</title>
+<script src="i18n-en.js"></script>
+<script src="i18n.js"></script>
+<meta name="claude:search" content="職涯秘書 Career Personal Assistant：個人職涯助理。找職缺並依個人檔案評分、追蹤投遞與面試等機會、分析每個職缺、研究公司與整理面試題庫、記錄工作戰績、復盤，並用語音模擬演練面試。淺灰底、大圓角白色卡片、深藍斜紋重點卡與亮橘強調色的行動 App 風格，分成總覽、每週目標、技能練習、工作戰績、機會追蹤、重要面談復盤、職缺與公司、模擬演練與我的檔案。也可稱為求職秘書、求職追蹤器、面試準備工具、career personal assistant、job search tracker">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#eff0f3,#0e1014);--card:light-dark(#ffffff,#1a1d23);--sunk:light-dark(#f4f5f7,#23272f);--line:light-dark(#e8e9ed,#2c313a);
+  --fg:light-dark(#14161a,#eef0f4);--muted:light-dark(#8a8f99,#8f96a3);--sub:light-dark(#5d626c,#b3b9c4);
+  --navy:light-dark(#1d2a44,#2b3d63);--navy-ink:light-dark(#1d2a44,#9fb4e0);--blue:#5b7cba;--tan:#d6b48a;--orange:#ff5a1f;--orange-ink:light-dark(#e2490f,#ff7a45);
+  --ok:light-dark(#1f9d5b,#4cd18c);--bad:light-dark(#e5484d,#ff6b70);--track:light-dark(#e9eaee,#2a2f38);--cur:light-dark(#c3c7cf,#4a505b);
+  --c0:var(--navy);--link:var(--navy-ink);--zone:var(--sunk);
+  --sans:Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--serif:var(--sans);
+  --cap:13px;--r:22px;--r-sm:14px;--shadow:0 1px 2px rgba(20,22,26,.04)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:90px}
+a{color:var(--navy-ink)}
+h1{font-weight:700;font-size:clamp(26px,4vw,32px);letter-spacing:-.02em;line-height:1.15;margin:0 0 4px}
+h2{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0 0 2px;line-height:1.3}h3{font-size:15px;font-weight:700;margin:0 0 2px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;min-height:44px;padding:9px 16px;border:0;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8f99' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+textarea{width:100%;min-height:110px;border-radius:var(--r-sm);line-height:1.6}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.btn{min-height:40px;padding:8px 18px;border:0;border-radius:999px;background:var(--sunk);cursor:pointer;white-space:nowrap;font-size:14px;font-weight:600;text-decoration:none;color:var(--fg);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn{background:var(--card);box-shadow:var(--shadow)}
+:is(.card,.panel,.tablecard,.chat,.kpi) .btn:not(.pri):not(.plus){background:var(--sunk);box-shadow:none}
+.btn:hover:not(:disabled){background:var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--orange);color:#fff}
+.btn.pri:hover:not(:disabled){background:var(--orange-ink)}
+.btn.sm{min-height:32px;padding:4px 14px;font-size:13px}
+.btn.plus{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;background:var(--orange);color:#fff;font-size:18px;font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+
+/* 頂部與導覽 */
+.strip{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+.strip-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:10px 12px;flex-wrap:nowrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:17px}
+.brand small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.brand b{display:block;font-size:16px;line-height:1.2}
+nav{display:flex;min-width:0;gap:2px;background:var(--card);padding:5px;border-radius:999px;box-shadow:var(--shadow);max-width:100%;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none}
+nav a{color:var(--sub);text-decoration:none;padding:7px 10px;border-radius:999px;font-size:14px;font-weight:600;min-height:38px;display:flex;align-items:center;gap:7px}
+nav a svg{width:18px;height:18px;flex:none}
+nav a:hover{color:var(--fg)}
+nav a[aria-current=page]{background:var(--fg);color:var(--bg)}
+.lang-btn{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:0;background:var(--card);box-shadow:var(--shadow);color:var(--fg);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.lang-btn:hover{color:var(--accent,#ff5a1f)}
+@media(max-width:860px){
+  .strip{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
+  nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;max-width:calc(100vw - 20px);z-index:6;padding:6px;gap:2px;box-shadow:0 8px 30px rgba(20,22,26,.14)}
+  nav a{width:42px;height:42px;padding:0;justify-content:center}
+  nav a span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  nav a svg{width:20px;height:20px}
+  main{padding-bottom:110px!important}
+}
+
+main{max-width:1180px;margin:0 auto;padding:12px 20px 64px}
+section[data-view]{display:none}section[data-view].on{display:block}
+.lede{color:var(--sub);max-width:60em;margin:0;line-height:1.65}
+.lede b{color:var(--fg);font-weight:700}
+.cap{font-size:var(--cap);color:var(--muted);margin:0 0 14px}
+.notice{background:var(--card);border-radius:var(--r-sm);padding:14px 18px;margin:14px 0;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.notice::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange);flex:none}
+.err{color:var(--bad);font-size:var(--cap)}
+.ok{color:var(--ok)}
+.sec{margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card,.panel{background:var(--card);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:flex-start;gap:10px}.card-head>div{flex:1}
+
+/* 重點卡片 */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+.kpi{background:var(--card);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:4px;box-shadow:var(--shadow)}
+.kpi .l{font-size:var(--cap);color:var(--muted);font-weight:500}
+.kpi .n{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.kpi .meter{height:6px;border-radius:99px;background:var(--track);margin-top:auto;overflow:hidden}
+.kpi .meter i{display:block;height:100%;background:var(--navy);border-radius:99px}
+.kpi.orange{background:var(--orange);color:#fff}
+.kpi.orange .l,.kpi.orange .s{color:rgba(255,255,255,.85)}
+.kpi.orange .meter{background:rgba(255,255,255,.3)}.kpi.orange .meter i{background:#fff}
+.hero{grid-column:span 2;grid-row:span 2;color:#fff;border-radius:var(--r);padding:22px 24px;display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.045) 0 2px,transparent 2px 9px),linear-gradient(160deg,#25324f,#141b2c)}
+.hero .top{display:flex;align-items:center;gap:8px}
+.hero .l{font-size:14px;color:rgba(255,255,255,.75);margin-right:auto}
+.hero .seg{display:flex;gap:4px}
+.hero .seg span{font-size:12px;padding:3px 10px;border-radius:99px;color:rgba(255,255,255,.75)}
+.hero .seg span.on{background:#fff;color:#14161a;font-weight:600}
+.hero .n{font-size:clamp(44px,6vw,58px);font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.hero .n small{font-size:18px;font-weight:500;letter-spacing:0;color:rgba(255,255,255,.7);margin-left:6px}
+#im-card summary::-webkit-details-marker,#ci-card summary::-webkit-details-marker,#find-card summary::-webkit-details-marker{display:none}
+.prompt{white-space:pre-wrap;background:var(--sunk);border-radius:14px;padding:12px 14px;font-size:13px;max-height:180px;overflow:auto;margin:8px 0}
+main{padding-bottom:96px}
+.ai-fab{position:fixed;right:22px;bottom:22px;z-index:30;border:0;border-radius:999px;background:var(--orange);color:#fff;font:700 15px/1 inherit;padding:14px 20px;box-shadow:0 10px 30px color-mix(in srgb,var(--orange) 40%,transparent);cursor:pointer}
+#ai-dlg,#pii-dlg{border:0;border-radius:24px;padding:0;width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--card);color:inherit;box-shadow:0 30px 80px rgba(0,0,0,.3)}
+#ai-dlg::backdrop,#pii-dlg::backdrop{background:rgba(15,20,35,.45)}
+.ai-box{display:grid;gap:12px;padding:22px}
+.pii-chk{display:flex;gap:8px;align-items:flex-start;cursor:pointer;margin:0}.pii-chk input{width:20px;height:20px;min-height:0;flex:none;margin:2px 0 0;padding:0;accent-color:var(--orange)}
+#pii-dlg-list code,#pii-try-out{overflow-wrap:anywhere}
+.dest{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--sunk);color:var(--sub);white-space:nowrap}
+@media (max-width:860px){.ai-fab{bottom:86px;right:14px;padding:13px 15px}.ai-fab span{display:none}}
+pre.code,textarea.code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;overflow:auto;tab-size:4}
+pre.code{background:var(--card);border-radius:10px;padding:10px;max-height:300px}
+.lc-review{background:var(--card);border-radius:12px;padding:10px 14px;margin:6px 0 10px}
+.lc-review ul{margin:2px 0 6px;padding-left:20px}
+#lf-review .lc-review{background:var(--sunk);margin-top:12px}
+.tabs{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:999px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;border-radius:999px;padding:7px 14px;font:600 13.5px/1 inherit;color:var(--sub);cursor:pointer;min-height:auto}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.tabs button small{opacity:.7;margin-left:4px}
+.lab{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.lab.ready{background:var(--orange);color:#fff}.lab.applied{background:var(--navy);color:#fff}.lab.dismissed{background:var(--sunk);color:var(--muted)}.lab.saved,.lab.new{background:var(--sunk);color:var(--sub)}
+.verdict{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px}
+.verdict.v1{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.verdict.v2{background:color-mix(in srgb,var(--tan) 30%,transparent);color:light-dark(#8a5a1c,#e6c08f)}.verdict.v3{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.fitgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.fitbox{background:var(--sunk);border-radius:16px;padding:12px 16px}
+.fitbox h3{font-size:14px;margin:0 0 6px}.fitbox ul{margin:0;padding-left:18px;font-size:14px}.fitbox li{margin:3px 0}
+.fitscore{display:flex;align-items:center;gap:16px;margin-top:12px}
+.fitscore .n{font-size:44px;font-weight:800;line-height:1}
+.tk-table{width:100%;border-collapse:separate;border-spacing:0;min-width:760px}
+.tk-table th{font-size:12.5px;color:var(--muted);font-weight:600;padding:6px 4px;text-align:center;white-space:nowrap}
+.tk-table th small{display:block;font-weight:500}
+.tk-table th.tk-now{color:var(--orange-ink);background:none;border:0}
+.tk-table td{padding:4px;text-align:center;border-top:1px solid var(--line)}
+.tk-table td.name{text-align:left;min-width:170px}
+.tk-table td.name input{width:100%;min-height:36px;padding:4px 10px;border-radius:10px;background:transparent;box-shadow:none;font-weight:600}
+.tk-table td.name input:focus{background:var(--sunk)}
+.tk-table input.tgt{width:56px;min-height:36px;padding:4px;text-align:center;border-radius:10px;background:var(--sunk);box-shadow:none;color:var(--blue);font-weight:700}
+.tk-cell{width:40px;height:40px;min-height:auto;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font:800 15px/1 inherit;color:#fff;padding:0}
+.tk-cell.on{background:var(--orange);border-color:var(--orange)}
+.tk-cell.tk-now{border-color:var(--orange)}
+.tk-cell:hover{border-color:var(--orange)}
+.tk-table td.tk-rate b{font-size:15px}
+.tk-table td.tk-rate small{display:block;color:var(--muted);font-size:11.5px}
+.tk-table tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.tk-x{border:0;background:transparent;color:var(--muted);cursor:pointer;min-height:auto;padding:4px 6px;border-radius:8px}
+.tk-x:hover{background:var(--sunk);color:var(--bad)}
+#tk-import summary::-webkit-details-marker,#ri-card summary::-webkit-details-marker{display:none}
+.bar.sel span:first-child{font-weight:800;color:var(--orange-ink)}
+.chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:rgba(255,255,255,.75)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;background:var(--orange);color:#fff}
+.chip.light{background:#fff;color:#14161a}
+.spark{margin-top:auto;width:100%;height:auto;max-height:150px;display:block;overflow:visible}
+.hero .axis{display:flex;justify-content:space-between;font-size:11.5px;color:rgba(255,255,255,.55)}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}.hero{grid-column:1/-1;grid-row:auto}}
+
+/* 清單（圖示方塊 + 文字 + 右側數值） */
+.list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.list li{display:flex;gap:12px;align-items:center;padding:10px 0;flex-wrap:wrap}
+.list li+li{border-top:1px solid var(--line)}
+.tile{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff;font-weight:700;font-size:15px;background:var(--navy)}
+.tile svg{width:19px;height:19px}
+.tile.t1{background:var(--navy)}.tile.t2{background:var(--blue)}.tile.t3{background:var(--tan);color:#3b2b17}.tile.t4{background:var(--orange)}
+.tile.soft{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--navy-ink)}
+.tile.soft-o{background:color-mix(in srgb,var(--orange) 14%,transparent);color:var(--orange-ink)}
+.li-main{flex:1;min-width:140px;display:block}
+.li-main .meter,.kpi .meter{display:block}
+.li-main b{display:block;font-weight:700;font-size:15px;line-height:1.3}
+.li-main small{display:block;font-size:12.5px;color:var(--muted);line-height:1.4}
+.li-main .meter{height:6px;border-radius:99px;background:var(--track);margin-top:7px;overflow:hidden}
+.li-main .meter i{display:block;height:100%;border-radius:99px;background:var(--navy)}
+.li-main .meter i.low{background:var(--bad)}.li-main .meter i.mid{background:var(--blue)}
+.li-end{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.li-end small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.li-end.bad{color:var(--bad)}
+.list .when{font-variant-numeric:tabular-nums;min-width:120px;color:var(--muted);font-size:var(--cap)}
+.empty{color:var(--muted);font-size:14px;padding:14px 0}
+
+/* 表格 */
+.tablecard{background:var(--card);border-radius:var(--r);padding:8px 18px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12.5px;color:var(--muted);font-weight:500;padding:12px 8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td .sub{display:block;font-size:12.5px;color:var(--muted)}
+td a{font-weight:600;text-decoration:none}td a:hover{text-decoration:underline}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--sunk);color:var(--sub)}
+.pill.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}
+.pill.mute{background:var(--sunk);color:var(--sub)}
+.score{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.score.hi{background:var(--navy);color:#fff}.score.mid{background:color-mix(in srgb,var(--blue) 18%,transparent);color:var(--navy-ink)}.score.lo{background:var(--sunk);color:var(--muted)}
+
+/* 長條 */
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(90px,160px) 1fr 52px;gap:12px;align-items:center;font-size:13.5px;color:var(--sub)}
+.bar .num{color:var(--fg);font-weight:700;text-align:right}
+.track{position:relative;height:12px;background:var(--track);border-radius:99px}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--navy);border-radius:99px}
+.fill.low{background:var(--orange)}.fill.cur{background:var(--cur)}.fill.bad{background:var(--bad)}.fill.ok{background:var(--ok)}
+.fill.p0{background:var(--navy)}.fill.p1{background:var(--blue)}.fill.p2{background:var(--tan)}.fill.p3{background:var(--orange)}
+.tier{position:absolute;top:-5px;bottom:-5px;border-left:2px dotted var(--muted);opacity:.6}
+.legend{font-size:var(--cap);color:var(--muted);margin-top:14px;display:flex;gap:14px;flex-wrap:wrap}
+
+/* 熱圖 */
+.heat{border-collapse:separate;border-spacing:4px}
+.heat td,.heat th{text-align:center;padding:0;border:0;font-size:12.5px}
+.heat th{color:var(--muted);font-weight:500}
+.heat td:first-child,.heat th:first-child{text-align:left;white-space:nowrap;color:var(--sub);padding-right:10px}
+.heat .c{border-radius:8px;padding:7px 2px;font-variant-numeric:tabular-nums;font-weight:600}
+.heat .zero{outline:1.5px dashed var(--bad);outline-offset:-2px;color:var(--bad)}
+
+.plan-table td{vertical-align:middle;padding:8px 6px}
+.plan-table input{width:100%;min-height:40px;padding:6px 12px;border-radius:12px;font-size:15px;background:var(--sunk);box-shadow:none}
+.plan-table input:focus{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--orange)}
+.plan-table input.est{color:var(--blue);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.plan-table tfoot td{border-top:1px solid var(--line);border-bottom:0;padding:10px 6px;font-size:14px}
+.plan-table tfoot tr.total td{font-weight:700;font-size:15px}
+.plan-table tfoot .est{color:var(--blue);font-weight:700;text-align:right;padding-right:18px}
+.icon-btn{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%}
+.today{display:flex;gap:12px;align-items:flex-start;background:var(--sunk);border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.today b{display:block;font-size:14px}.today small{display:block;color:var(--muted);font-size:12.5px}
+@media(max-width:600px){.plan-table tfoot td:first-child{display:none}}
+.qcard{background:var(--sunk);border-radius:18px;padding:14px 16px;margin-top:10px}
+.qcard .qhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.qcard .qhead input{flex:1;min-width:200px;font-weight:600}
+.qcard input,.qcard select,.qcard textarea{background:var(--card);box-shadow:none}
+.qcard textarea{min-height:90px;margin-top:8px}
+.qnum{width:30px;height:30px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.rate{display:inline-flex;gap:3px;background:var(--card);border-radius:999px;padding:3px}
+.rate button{width:30px;height:30px;border:0;border-radius:50%;background:transparent;font-weight:700;font-size:13px;cursor:pointer;color:var(--muted)}
+.rate button[aria-pressed=true]{background:var(--orange);color:#fff}
+.rate-label{font-size:12px;color:var(--muted)}
+.fb{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:8px;box-shadow:inset 0 0 0 1px var(--line)}
+.fb b{font-size:13px}.fb p{margin:4px 0 0;white-space:pre-wrap;font-size:14px}
+.fb.better{box-shadow:inset 3px 0 0 var(--orange),inset 0 0 0 1px var(--line)}
+.plan-table td:last-child .row{flex-wrap:nowrap}
+.jobcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.jobcard{all:unset;box-sizing:border-box;cursor:pointer;background:var(--sunk);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.jobcard[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--orange)}
+.jobcard:focus-visible{outline:2px solid var(--orange)}
+.jobcard b{font-size:15px}.jobcard small{color:var(--muted);font-size:12.5px;line-height:1.4}
+.jobcard .big{font-size:28px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.jobcard .big small{font-size:13px;font-weight:500}
+.dots{display:flex;align-items:flex-end;gap:4px;height:34px}
+.dots i{width:10px;border-radius:4px;background:var(--navy);display:block}
+.dots i:last-child{background:var(--orange)}
+.delta{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.delta.down{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}
+.src-ok{color:var(--ok);font-weight:600}.src-no{color:var(--muted)}
+#pr-hist tr{cursor:pointer}#pr-hist tr:hover td{background:var(--sunk)}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:150px;border-radius:18px;border:2px dashed var(--line);background:var(--sunk);cursor:pointer;padding:18px;margin-top:6px}
+.drop:hover,.drop.over{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 6%,var(--sunk))}
+.drop b{font-size:15px}.drop small{color:var(--muted);font-size:12.5px}
+.drop.done{border-style:solid;border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.onboard{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
+.step{background:var(--card);border-radius:var(--r);padding:18px 20px;display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit;box-shadow:var(--shadow)}
+.step b{display:block}.step small{display:block;color:var(--muted);font-size:12.5px}
+.step.done .tile{background:var(--ok)}
+.gm-item{align-items:flex-start!important}
+.gm-item input[type=checkbox]{width:20px;height:20px;min-height:auto;margin-top:10px;accent-color:var(--orange)}
+.gm-item .ev{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+.quickwin{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px}
+.quickwin input{min-width:200px}
+.diff{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
+.diff.Easy{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.diff.Medium{background:color-mix(in srgb,var(--tan) 30%,transparent);color:light-dark(#8a5a1c,#e6c08f)}
+.diff.Hard{background:color-mix(in srgb,var(--bad) 13%,transparent);color:var(--bad)}
+.lc-detail{flex-basis:100%;background:var(--sunk);border-radius:14px;padding:10px 14px;font-size:13.5px}
+.lc-detail p{margin:4px 0;white-space:pre-wrap}
+.win{background:var(--sunk);border-radius:18px;padding:14px 16px;margin-top:10px}
+.win summary{display:flex;gap:12px;align-items:center;list-style:none;cursor:pointer}
+.win summary::-webkit-details-marker{display:none}
+.win .body{margin-top:12px;display:grid;gap:8px}
+.win .star{display:grid;grid-template-columns:28px 1fr;gap:6px 10px;font-size:14px}
+.win .star b{color:var(--orange-ink)}
+.win textarea,.win input{background:var(--card);box-shadow:none}
+.missing{font-size:13px;color:var(--orange-ink)}
+.btn.mic-btn.on{background:var(--bad);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--sunk);border-radius:99px;padding:5px 6px 5px 12px;font-size:13px;max-width:100%}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.chip button{border:0;background:var(--card);border-radius:99px;width:24px;height:24px;min-height:auto;padding:0;cursor:pointer;color:var(--sub)}
+.atts{display:flex;flex-wrap:wrap;gap:10px}
+.att{display:flex;flex-direction:column;gap:4px;width:132px;font-size:12px;color:var(--sub);text-decoration:none;position:relative}
+.att .thumb{width:132px;height:92px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:28px}
+.att img{width:100%;height:100%;object-fit:cover}
+.att .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att button{position:absolute;top:4px;right:4px;border:0;border-radius:99px;width:24px;height:24px;min-height:auto;padding:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}
+#wn-quick.over{outline:2px dashed var(--orange);outline-offset:-6px}
+.mdwrap{contain:paint;overflow:auto;background:var(--card);border-radius:var(--r);padding:6px 24px;margin-top:14px;box-shadow:var(--shadow)}
+
+/* 模擬面試 */
+.chat{display:flex;flex-direction:column;gap:10px;min-height:280px;padding:20px;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow)}
+.bubble{max-width:82%;padding:11px 16px;border-radius:18px;white-space:pre-wrap;line-height:1.6}
+.bubble.interviewer{align-self:flex-start;background:var(--sunk);border-bottom-left-radius:6px}
+.bubble.candidate{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:6px}
+.bubble.interim{opacity:.6}
+.mic{width:72px;height:72px;border-radius:50%;border:0;background:var(--orange);color:#fff;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px color-mix(in srgb,var(--orange) 35%,transparent)}
+.mic.on{background:var(--bad)}
+.mic:disabled{opacity:.4;cursor:default;box-shadow:none}
+@media (prefers-reduced-motion:no-preference){.mic.on{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--bad) 20%,transparent)}}}
+.star{display:inline-block;margin-right:4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:var(--cap);color:var(--muted);font-weight:500}
+.hidden{display:none!important}
+.copybox{white-space:pre-wrap;background:var(--sunk);padding:14px 16px;border-radius:var(--r-sm);font-size:13px;line-height:1.6}
+details summary{cursor:pointer}
+.stack-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--muted);font-size:12.5px}.stack td:empty{display:none}.bar{grid-template-columns:84px 1fr 44px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="strip">
+  <div class="strip-in">
+    <div class="brand"><span class="logo" aria-hidden="true">職</span><div><small id="greet">你好</small><b>職涯秘書</b></div></div>
+    <nav aria-label="主選單">
+      <a href="#overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-en="Overview">總覽</span></a>
+      <a href="#plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8.5 9l1.5 1.5L13 7.5M8.5 15l1.5 1.5 3-3M15.5 9.5h1M15.5 15.5h1"/></svg><span data-en="Goals">每週目標</span></a>
+      <a href="#leetcode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg><span data-en="Skills">技能練習</span></a>
+      <a href="#wins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg><span data-en="Wins">工作戰績</span></a>
+      <a href="#pipeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="4.5" height="16" rx="1.5"/><rect x="10" y="4" width="4.5" height="11" rx="1.5"/><rect x="16.5" y="4" width="4.5" height="7" rx="1.5"/></svg><span data-en="Pipeline">機會追蹤</span></a>
+      <a href="#retro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/><path d="M12 8v4l3 2"/></svg><span data-en="Debriefs">重要面談復盤</span></a>
+      <a href="#company"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><span data-en="Roles">職缺與公司</span></a>
+      <a href="#practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-en="Mock">模擬演練</span></a>
+      <a href="#setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg><span data-en="Profile">我的檔案</span></a>
+    </nav>
+    <button class="lang-btn" id="lang-btn" type="button" translate="no" aria-label="切換語言 / Switch language">EN</button>
+  </div>
+</header>
+
+<button class="ai-fab" id="ai-open" type="button" aria-label="AI 幫我填">✦ <span>AI 幫我填</span></button>
+<dialog id="ai-dlg" aria-labelledby="ai-title">
+  <form method="dialog" class="ai-box" id="ai-form">
+    <div class="card-head" style="margin:0"><div><h2 id="ai-title">AI 幫我填</h2><p class="cap">用說的、打字或丟檔案都可以，一次講很多件事也沒關係。AI 會判斷每件事該放哪裡：機會追蹤、重要面談復盤、技能練習、工作戰績、職缺、求職目標，你確認後才會寫入。</p></div><button class="btn sm" value="close" type="submit" formnovalidate>關閉</button></div>
+    <textarea id="ai-text" style="min-height:130px" placeholder="例：今天下午 Orbit Payments 技術面，被問了付款重送怎麼避免重複扣款，我講了 idempotency key 但沒講到資料庫約束；下週三主管面。晚上寫了 LRU Cache，看了提示才解出來，大概 40 分鐘。另外上週把 CI 從 25 分鐘降到 9 分鐘。"></textarea>
+    <div class="row" style="gap:8px">
+      <button class="btn mic-btn" type="button" id="ai-mic">🎙 用說的</button>
+      <label class="btn" for="ai-file" style="cursor:pointer">📎 附加檔案</label>
+      <input type="file" id="ai-file" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.pptx,.txt,.md,.csv,.json,.jsonl">
+      <button class="btn pri" type="button" id="ai-go">交給 AI 整理</button>
+      <span class="cap" id="ai-status" style="margin:0"></span>
+    </div>
+    <div class="chips" id="ai-chips"></div>
+    <div id="ai-results" class="hidden">
+      <ul class="list" id="ai-list"></ul>
+      <div class="row" style="margin-top:10px"><button class="btn pri" type="button" id="ai-apply">填入勾選的項目</button><button class="btn" type="button" id="ai-clear">都不要</button></div>
+    </div>
+  </form>
+</dialog>
+<dialog id="pii-dlg" aria-labelledby="pii-dlg-title">
+  <div class="ai-box">
+    <div class="card-head" style="margin:0"><div><h2 id="pii-dlg-title">送出前確認</h2><p class="cap" id="pii-dlg-cap"></p></div></div>
+    <p class="notice hidden" id="pii-dlg-img" style="margin:0"></p>
+    <label class="pii-chk cap hidden" id="pii-dlg-imgok-row"><input type="checkbox" id="pii-dlg-imgok"> 以後附圖時不用再提醒</label>
+    <div id="pii-dlg-preview" class="hidden">
+      <ul class="list" id="pii-dlg-list" translate="no"></ul>
+      <pre class="prompt" id="pii-dlg-text" translate="no" style="max-height:280px"></pre>
+    </div>
+    <div class="row" style="gap:8px"><button class="btn pri" type="button" id="pii-dlg-send">送出</button><button class="btn" type="button" id="pii-dlg-cancel">取消</button><button class="btn hidden" type="button" id="pii-dlg-skip">送出，這次開著頁面期間不再預覽</button></div>
+  </div>
+</dialog>
+<main>
+  <p class="notice hidden" id="offline">資料庫還連不上，資料可能不是最新的。</p>
+
+  <!-- 總覽 -->
+  <section data-view="overview">
+    <h1 id="ov-title">求職總覽</h1>
+    <p class="lede" id="ov-lede">載入中…</p>
+    <div id="ov-onboard"></div>
+    <div id="ov-setup"></div>
+    <div class="kpis" id="ov-kpis"></div>
+    <form class="card sec quickwin" id="ov-win">
+      <span class="tile t4" aria-hidden="true">✦</span>
+      <input type="text" id="ov-win-text" class="grow" placeholder="跟秘書說今天發生的事：面試、LeetCode、工作成果、看到的職缺… AI 會自動填到對應的地方" aria-label="跟秘書說">
+      <button class="btn pri" type="submit">交給 AI</button>
+    </form>
+
+    <div class="grid sec">
+      <div class="card">
+        <div class="card-head"><div><h2>本週任務</h2><p class="cap" id="ov-tasks-cap">做完一項就按 +，會記在今天那一格。</p></div></div>
+        <div id="ov-today"></div>
+        <p class="err" id="ov-tasks-err"></p>
+        <ul class="list" id="ov-tasks"></ul>
+      </div>
+      <div class="card">
+        <h2>即將到來的面試</h2>
+        <p class="cap">來自「機會追蹤」的下次面試時間。</p>
+        <ul class="list" id="ov-upcoming"></ul>
+        <h2 style="margin-top:22px">今天值得看的職缺</h2>
+        <p class="cap">新職缺裡 70 分以上的。</p>
+        <ul class="list" id="ov-topjobs"></ul>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <h2>每週計畫完成率</h2>
+      <p class="cap">點線是 50%、80%、100% 的獎勵門檻；低於 80% 標橘色，灰色是還在進行中的本週。</p>
+      <div class="bars" id="ov-weeks"></div>
+      <p class="legend"><span>50% 邪惡下午茶</span><span>80% 探索台北想吃的餐廳</span><span>100% 特休兩小時放空</span></p>
+    </div>
+
+    <div class="grid sec">
+      <div class="card"><h2>求職漏斗</h2><p class="cap">依每家公司走到最遠的階段計算。</p><div class="bars" id="ov-funnel"></div></div>
+      <div class="card"><h2>目前結果</h2><p class="cap">「感謝信」算未錄取。</p><div class="bars" id="ov-status"></div></div>
+    </div>
+
+    <div class="card sec">
+      <h2>各項準備的每週完成度</h2>
+      <p class="cap">顏色越深完成越多；紅色虛線框是排了但一次都沒做。</p>
+      <div class="scroll"><table class="heat" id="ov-heat"></table></div>
+    </div>
+
+    <div class="card sec" id="ov-plans-wrap">
+      <h2>接下來的計畫</h2>
+      <p class="cap">試算表本週與之後幾週的備註。</p>
+      <ul class="list" id="ov-plans"></ul>
+    </div>
+
+    <div class="card sec">
+      <div class="card-head"><div><h2>本週檢討</h2><p class="cap">Claude 看完成度、投遞進度與模擬面試成績，給下週的具體建議。</p></div></div>
+      <div class="row"><button class="btn pri" id="rv-run">產生本週檢討</button><span class="cap" id="rv-status" style="margin:0"></span></div>
+      <div id="rv-out"></div>
+    </div>
+  </section>
+
+  <!-- 求職任務：每週計畫 -->
+  <section data-view="plan">
+    <h1>每週目標</h1>
+    <p class="lede">上面是每週追蹤表：做完就點一下格子打勾（同一天做了好幾次就再點，會變成 2、3），目標、完成和完成率自動計算，可以往前翻看每一週的紀錄。下面是每週固定的時段計畫。</p>
+
+    <div class="card sec" id="tk-card">
+      <div class="card-head">
+        <div class="row" style="gap:6px;align-items:center">
+          <button class="icon-btn" type="button" id="tk-prev" aria-label="上一週">‹</button>
+          <div><h2 id="tk-title">每週追蹤</h2><p class="cap" id="tk-sub" style="margin:0"></p></div>
+          <button class="icon-btn" type="button" id="tk-next" aria-label="下一週">›</button>
+        </div>
+        <div class="row" style="gap:6px"><button class="btn sm" type="button" id="tk-today">本週</button><span class="cap" id="tk-save" style="margin:0"></span></div>
+      </div>
+      <div id="tk-empty" class="hidden"><p class="empty" id="tk-empty-text"></p><div class="row"><button class="btn pri" type="button" id="tk-create">建立這一週</button><span class="cap" id="tk-create-hint" style="margin:0"></span></div></div>
+      <div class="scroll" id="tk-wrap"><table class="tk-table"><thead id="tk-head"></thead><tbody id="tk-rows"></tbody><tfoot id="tk-foot"></tfoot></table></div>
+      <div class="row" id="tk-tools" style="margin-top:10px"><button class="btn sm" type="button" id="tk-add">＋ 新增任務</button><button class="btn sm" type="button" id="tk-del-week">刪除這一週</button></div>
+      <label class="f" id="tk-note-wrap" style="margin-top:10px">這週的備註／檢討<textarea id="tk-note" style="min-height:60px" placeholder="例：週三加班沒寫題；Orbit Payments 主管面約在下週二"></textarea></label>
+      <div class="sec"><h3 style="margin:0 0 6px;font-size:15px">每週紀錄</h3><div class="bars" id="tk-history"></div></div>
+    </div>
+
+    <details class="card sec" id="tk-import">
+      <summary style="cursor:pointer;list-style:none"><div class="card-head" style="margin:0"><span class="tile t2" aria-hidden="true">⇪</span><div><h2>匯入每週紀錄</h2><p class="cap">從 Excel 選取整塊「第 N 週」表格複製貼上最準，也可以上傳 xlsx、截圖、文件或 Claude 對話檔，或直接從已連結的 Google 試算表匯入。點開看做法。</p></div></div></summary>
+      <div style="margin-top:12px;display:grid;gap:10px">
+        <div class="row" style="gap:8px"><label class="btn" for="ti-file" style="cursor:pointer">📎 選擇檔案</label><input type="file" id="ti-file" hidden multiple accept=".xlsx,.xls,.csv,.tsv,.txt,.md,.docx,.pdf,.json,.jsonl,image/*"><button class="btn" type="button" id="ti-sheet">從 Google 試算表匯入</button></div>
+        <div class="chips" id="ti-chips"></div>
+        <textarea id="ti-text" style="min-height:140px" placeholder="從 Excel 複製「第 N 週」到「本週合計」整塊貼上，可以一次貼好幾週"></textarea>
+        <div class="row"><button class="btn pri" type="button" id="ti-go">解析</button><span class="cap" id="ti-status" style="margin:0"></span></div>
+        <div id="ti-results" class="hidden"><ul class="list" id="ti-list"></ul><div class="row" style="margin-top:10px"><button class="btn pri" type="button" id="ti-save">匯入勾選的週</button><button class="btn" type="button" id="ti-cancel">都不要</button></div></div>
+      </div>
+    </details>
+
+    <h2 class="sec" style="font-size:22px">每週時段計畫</h2>
+    <p class="cap">每週固定的時段安排。<b>藍字是預估值</b>，直接改就好，小計與合計會自動重算；也可以請 Claude 依你的履歷、目標職缺和最近的完成狀況幫你設計或調整。</p>
+    <div class="kpis" id="pn-kpis"></div>
+
+    <div class="tablecard sec">
+      <table class="stack plan-table">
+        <thead><tr><th style="width:130px">時間</th><th>任務</th><th style="width:96px">時數</th><th style="width:96px">LeetCode 題數</th><th style="width:136px"></th></tr></thead>
+        <tbody id="pn-rows"></tbody>
+        <tfoot id="pn-foot"></tfoot>
+      </table>
+      <div class="row" style="padding:12px 0 10px">
+        <button class="btn" id="pn-add">＋ 新增一列</button>
+        <span class="grow"></span>
+        <span class="cap" id="pn-status" style="margin:0"></span>
+        <button class="btn" id="pn-revert" disabled>復原</button>
+        <button class="btn pri" id="pn-save" disabled>儲存計畫</button>
+      </div>
+    </div>
+
+    <div class="card sec hidden" id="pn-draft">
+      <div class="card-head"><div><h2>Claude 提的計畫</h2><p class="cap" id="pn-draft-sum"></p></div></div>
+      <p id="pn-draft-why" style="white-space:pre-wrap;margin:0 0 12px"></p>
+      <ul class="list" id="pn-draft-list"></ul>
+      <div class="row" style="margin-top:14px"><button class="btn pri" id="pn-apply">套用到上面的表格</button><button class="btn" id="pn-discard">不要這份</button><span class="cap" style="margin:0">套用後還沒存，可以再改，確定再按「儲存計畫」。</span></div>
+    </div>
+
+    <div class="grid sec">
+      <form class="card" id="pn-form">
+        <h2>請 Claude 設計整份計畫</h2>
+        <p class="cap">會參考你的求職檔案、進行中的面試，以及試算表最近幾週哪些任務常落後。</p>
+        <div class="form">
+          <label class="f">每週可以投入幾小時<input type="number" id="pn-budget" min="2" max="60" step="0.5" value="13.5"></label>
+          <label class="f">這陣子的重點<input type="text" id="pn-focus" placeholder="例：準備 Orbit Payments 主管面、多練系統設計"></label>
+        </div>
+        <label class="f" style="margin-top:12px">時間限制（選填）<input type="text" id="pn-limits" placeholder="例：平日只有晚上 1 小時，週六上午要陪家人"></label>
+        <div class="row" style="margin-top:14px"><button class="btn pri" type="submit" id="pn-design">請 Claude 設計</button><button class="btn" type="button" id="pn-template">從範本開始</button></div>
+        <p class="cap" id="pn-design-status" style="margin:10px 0 0"></p>
+      </form>
+      <form class="card" id="pn-adjust-form">
+        <h2>請 Claude 調整現在的計畫</h2>
+        <p class="cap">用一句話說要怎麼改，Claude 會改好讓你確認，不會直接覆蓋。</p>
+        <textarea id="pn-adjust" placeholder="例：這週三要加班，把週三的任務挪到週日；下週有 Orbit Payments 主管面，系統設計多排一點" style="min-height:120px"></textarea>
+        <div class="row" style="margin-top:14px"><button class="btn pri" type="submit" id="pn-adjust-go">請 Claude 調整</button></div>
+        <p class="cap" id="pn-adjust-status" style="margin:10px 0 0"></p>
+      </form>
+    </div>
+
+    <div class="card sec" id="pn-import">
+      <div class="card-head"><span class="tile t2" aria-hidden="true">⇪</span><div><h2>匯入現有的計畫</h2><p class="cap">已經有排好的週計畫？上傳 Excel（例如 weekly_plan.xlsx）、CSV、Word、PDF、截圖，或 Claude／Claude Code 的對話檔，也可以直接貼上表格。Claude 會整理成上面的格式讓你確認，不會直接覆蓋。</p></div></div>
+      <div class="row" style="gap:8px">
+        <label class="btn" for="pi-file" style="cursor:pointer">📎 選擇檔案</label>
+        <input type="file" id="pi-file" hidden multiple accept=".xlsx,.xls,.csv,.md,.txt,.docx,.pdf,.json,.jsonl,image/*">
+        <input type="text" id="pi-kw" placeholder="對話檔很多時：只看包含這些字的對話（例：週計畫、LeetCode）" class="grow" aria-label="篩選關鍵字">
+      </div>
+      <div class="chips" id="pi-chips"></div>
+      <textarea id="pi-text" style="min-height:120px;margin-top:10px" placeholder="或直接貼上計畫（表格、清單都可以）"></textarea>
+      <div class="row" style="margin-top:10px"><label class="row cap" style="margin:0"><input type="radio" name="pi-mode" value="replace" checked style="min-height:auto"> 取代現在的計畫</label><label class="row cap" style="margin:0"><input type="radio" name="pi-mode" value="merge" style="min-height:auto"> 合併到現在的計畫</label>
+        <button class="btn pri" type="button" id="pi-go">請 Claude 整理</button><span class="cap" id="pi-status" style="margin:0"></span></div>
+    </div>
+  </section>
+
+  <!-- LeetCode -->
+  <section data-view="leetcode">
+    <h1>技能練習：LeetCode</h1>
+    <p class="lede">Claude 依你的目標職缺、面試中的公司、弱項題型和今天計畫排的題數推薦題目；寫完回來記一筆，做過的題目會照間隔複習自動排回來。題目在 LeetCode 網站上寫，這裡負責推薦與記錄。</p>
+    <div class="kpis" id="lc-kpis"></div>
+
+    <div class="grid sec">
+      <div class="card">
+        <div class="card-head"><div><h2>今天推薦</h2><p class="cap" id="lc-today-cap">依你的目標與弱項挑的新題。</p></div><button class="btn pri" id="lc-recommend">推薦今天的題目</button></div>
+        <div class="row" style="gap:8px;margin-bottom:8px">
+          <select id="lc-focus" aria-label="題型"><option value="">題型：自動輪替</option></select>
+          <select id="lc-diff" aria-label="難度"><option value="">難度：自動</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option><option value="mix">Easy＋Medium 混合</option></select>
+        </div>
+        <p class="cap" id="lc-rec-status" style="margin:0"></p>
+        <ul class="list" id="lc-rec"></ul>
+      </div>
+      <div class="card">
+        <h2>到期該複習</h2>
+        <p class="cap">之前沒解出或解得勉強的題目，間隔一段時間再寫一次最有效。</p>
+        <ul class="list" id="lc-due"></ul>
+      </div>
+    </div>
+
+    <div class="card sec">
+      <div class="card-head"><div><h2>從 LeetCode 自動同步</h2><p class="cap">這個頁面沒辦法直接連到 LeetCode。複製下面的指令到 Chrome 的 Claude（Claude in Chrome）執行，它會用你登入的瀏覽器讀最近通過的提交和程式碼，寫完的題目就會自動記進來。</p></div></div>
+      <div class="row"><input type="text" id="lc-user" placeholder="LeetCode 帳號" aria-label="LeetCode 帳號" style="max-width:240px"><button class="btn pri" type="button" id="lc-sync-copy">複製同步指令</button><span class="cap" id="lc-sync-status" style="margin:0"></span></div>
+    </div>
+
+    <form class="card sec hidden" id="lc-form">
+      <div class="card-head"><div><h2 id="lf-head">記錄一題</h2><p class="cap" id="lf-cap">貼上 LeetCode 題目網址，或輸入題號與題名。</p></div><button class="btn" type="button" id="lc-close">關閉</button></div>
+      <div class="form">
+        <label class="f">題目網址或題名<input type="text" id="lf-url" placeholder="https://leetcode.com/problems/two-sum/ 或 1. Two Sum" required></label>
+        <label class="f">難度<select id="lf-diff"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></label>
+        <label class="f">結果<select id="lf-status"><option value="ac">自己解出</option><option value="hint">看提示才解出</option><option value="solution">看解答</option><option value="stuck">沒解出</option></select></label>
+        <label class="f">花了幾分鐘<input type="number" id="lf-min" min="0" max="600" step="5" placeholder="30"></label>
+        <label class="f">題型（逗號分隔）<input type="text" id="lf-tags" placeholder="Array, Two Pointers"></label>
+        <label class="f">日期<input type="date" id="lf-date"></label>
+      </div>
+      <label class="f" style="margin-top:12px">我的程式碼（貼上後 Claude 會檢查正確性、複雜度、更好的解法和面試怎麼講）
+        <textarea id="lf-code" class="code" style="min-height:150px" placeholder="可以不填" spellcheck="false"></textarea></label>
+      <label class="f" style="margin-top:8px;max-width:200px">語言<select id="lf-lang"><option>Python</option><option>Java</option><option>C++</option><option>JavaScript</option><option>TypeScript</option><option>Go</option><option>C#</option><option>Kotlin</option><option>Rust</option><option>SQL</option></select></label>
+      <label class="f" style="margin-top:12px">筆記（卡在哪、關鍵想法、下次要記得的）<textarea id="lf-note" placeholder="例：想到用 hash map 存 index，一次掃描就好；邊界是重複值"></textarea></label>
+      <div class="row" style="margin-top:12px">
+        <button class="btn pri" type="submit" id="lf-submit">記下來</button>
+        <button class="btn hidden" type="button" id="lf-delete">刪除這次紀錄</button>
+        <label class="row cap" id="lf-sheet-row" style="margin:0"><input type="checkbox" id="lf-sheet" checked style="min-height:auto"> 同時在本週追蹤的「LeetCode」今天那格 +1</label>
+        <span class="cap" id="lf-status-msg" style="margin:0"></span>
+      </div>
+      <div id="lf-review"></div>
+    </form>
+
+    <div class="grid sec">
+      <div class="card"><h2>題型掌握度</h2><p class="cap">每個題型寫過幾題、自己解出的比例；低於 60% 的會優先推薦。</p><div class="bars" id="lc-topics"></div></div>
+      <div class="card">
+        <div class="card-head"><div><h2>寫過的題目</h2><p class="cap">點一題看歷次紀錄與筆記。</p></div><button class="btn" id="lc-add">＋ 記錄一題</button></div>
+        <ul class="list" id="lc-list" style="max-height:520px;overflow:auto"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 工作戰績 -->
+  <section data-view="wins">
+    <h1>工作戰績</h1>
+    <p class="lede">平常做完一件事就隨手記一筆，不用寫得完整。Claude 會幫你整理成面試用的 STAR 故事和履歷條目，模擬面試與復盤時也會拿這些當作你的例子。</p>
+    <div class="kpis" id="wn-kpis"></div>
+
+    <form class="card sec" id="wn-quick">
+      <h2>今天完成了什麼？</h2>
+      <p class="cap">想到就寫，數字之後再補也可以；只丟檔案也行，Claude 會從檔案裡找出你做了什麼。</p>
+      <textarea id="wn-raw" placeholder="例：把 CI 從 25 分鐘降到 9 分鐘，改成平行跑測試加快取；整個團隊每天少等快兩小時" style="min-height:96px"></textarea>
+      <div class="row" style="margin-top:10px;gap:8px">
+        <label class="btn" for="wn-file" style="cursor:pointer">📎 附加檔案</label>
+        <input type="file" id="wn-file" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.pptx,.txt,.md,.csv,.json,.jsonl">
+        <button class="btn" type="button" id="wn-extract">✦ 從檔案找出多筆戰績</button>
+        <span class="cap" style="margin:0">截圖、PDF、Word、Excel、PowerPoint、績效自評、週報、感謝信都可以，也能直接拖曳進來</span>
+      </div>
+      <div class="chips" id="wn-chips"></div>
+      <div id="wn-results" class="hidden" style="margin-top:10px">
+        <ul class="list" id="wn-rlist"></ul>
+        <div class="row" style="margin-top:10px"><button class="btn pri" type="button" id="wn-rsave">存入勾選的戰績</button><button class="btn" type="button" id="wn-rcancel">都不要</button></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input type="date" id="wn-date" aria-label="日期">
+        <select id="wn-cat" aria-label="類別"></select>
+        <button class="btn mic-btn" type="button" id="wn-mic">🎙 用說的</button>
+        <button class="btn pri" type="submit">記下來</button>
+        <label class="row cap" style="margin:0"><input type="checkbox" id="wn-auto" checked style="min-height:auto"> 記下後請 Claude 整理成 STAR</label>
+        <span class="cap" id="wn-status" style="margin:0"></span>
+      </div>
+    </form>
+
+    <details class="card sec" id="im-card">
+      <summary style="cursor:pointer;list-style:none"><div class="card-head" style="margin:0"><span class="tile t2" aria-hidden="true">⇪</span><div><h2>從 Claude 對話匯入</h2><p class="cap">以前在 Claude 對話裡記過的工作成果、面試紀錄、刷題紀錄，可以一次匯進來，AI 會分別填到對應的地方。點開看做法。</p></div></div></summary>
+      <div style="margin-top:14px;display:grid;gap:14px">
+        <div>
+          <b>方法一：在那個對話裡請 Claude 整理（最快）</b>
+          <p class="cap">打開有紀錄的 Claude 對話，貼上這段提示，再把 Claude 的回答整段貼到下面。</p>
+          <pre class="prompt" id="im-prompt"></pre>
+          <button class="btn sm" type="button" id="im-copy">複製提示</button>
+        </div>
+        <div>
+          <b>方法二：上傳對話檔</b>
+          <p class="cap">可以一次選多個檔案，檔案只在你的瀏覽器裡讀取，不會上傳：<br>・Claude Code 的 session 檔（.jsonl）：在 <code>~/.claude/projects/</code> 底下，每個專案一個資料夾。Mac 的檔案視窗按 ⌘⇧. 可以顯示隱藏資料夾，或按 ⌘⇧G 直接輸入路徑。<br>・claude.ai 的匯出資料：「設定 → 隱私 → 匯出資料」，解壓縮後的 conversations.json。</p>
+          <label class="btn sm" for="im-file" style="cursor:pointer">選擇 .jsonl／conversations.json／文字檔</label>
+          <input type="file" id="im-file" hidden multiple accept=".jsonl,.json,.txt,.md">
+          <div id="im-convs" class="hidden" style="margin-top:10px">
+            <div class="row"><input type="text" id="im-q" placeholder="用關鍵字篩選對話（例：專案、上線、績效）" class="grow"><button class="btn sm" type="button" id="im-all">全選目前列出的</button></div>
+            <ul class="list" id="im-conv-list" style="max-height:320px;overflow:auto;margin-top:8px"></ul>
+          </div>
+        </div>
+        <label class="f">或直接貼上對話內容／Claude 整理好的紀錄
+          <textarea id="im-text" style="min-height:140px" placeholder="貼在這裡"></textarea></label>
+        <div class="row"><button class="btn pri" type="button" id="im-go">請 Claude 整理並分類</button><span class="cap" id="im-status" style="margin:0"></span></div>
+        <div id="im-results" class="hidden">
+          <ul class="list" id="im-list"></ul>
+          <div class="row" style="margin-top:10px"><button class="btn pri" type="button" id="im-save">匯入勾選的戰績</button><button class="btn" type="button" id="im-cancel">都不要</button></div>
+        </div>
+      </div>
+    </details>
+
+    <div class="card sec">
+      <div class="card-head"><div><h2>戰績清單</h2><p class="cap">點一筆展開，看 STAR 故事、履歷條目和還缺的數字。</p></div>
+        <button class="btn" id="wn-resume">整理成履歷亮點</button></div>
+      <div class="row" style="margin-bottom:8px"><input type="text" id="wn-q" placeholder="搜尋" aria-label="搜尋戰績"><select id="wn-filter" aria-label="類別篩選"></select></div>
+      <div id="wn-list"></div>
+      <input type="file" id="wn-addfile" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.xls,.pptx,.txt,.md,.csv,.json">
+      <div id="wn-resume-out"></div>
+    </div>
+  </section>
+
+  <!-- 每日職缺 -->
+
+  <!-- 面試進度 -->
+  <section data-view="pipeline">
+    <h1>機會追蹤</h1>
+    <p class="lede">每家公司一列。填上下次面試時間，總覽頁就會提醒你，也能一鍵進入那家公司的面試準備。</p>
+    <div class="row sec">
+      <button class="btn pri" id="pl-add">新增一筆</button>
+      <select id="pl-filter" aria-label="篩選"><option value="open">進行中與等待回覆</option><option value="all">全部</option></select>
+      <button class="btn" id="pl-import">從試算表備註匯入舊紀錄</button>
+      <span class="grow"></span><span class="cap" id="pl-count"></span>
+    </div>
+    <p class="cap" id="pl-import-status"></p>
+    <div class="card sec">
+      <div class="card-head"><span class="tile soft-o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/></svg></span><div><h2>從 Gmail 更新面試進度</h2><p class="cap">讀這段期間的面試邀約、線上測驗、感謝信和錄取通知，Claude 會對照現有紀錄提出更新，你勾選後才會寫入。</p></div></div>
+      <div class="row">
+        <label class="f">從<input type="date" id="gm-from"></label>
+        <label class="f">到<input type="date" id="gm-to"></label>
+        <span class="row" style="align-self:flex-end;gap:6px"><button class="btn sm" type="button" data-gmrange="7">近 7 天</button><button class="btn sm" type="button" data-gmrange="14">近 14 天</button><button class="btn sm" type="button" data-gmrange="30">近 30 天</button></span>
+        <button class="btn pri" type="button" id="gm-run" style="align-self:flex-end">讀取並比對</button>
+      </div>
+      <p class="cap" id="gm-status" style="margin:10px 0 0"></p>
+      <div id="gm-results" class="hidden">
+        <ul class="list" id="gm-list" style="margin-top:8px"></ul>
+        <div class="row" style="margin-top:12px"><button class="btn pri" type="button" id="gm-apply">套用勾選的更新</button><button class="btn" type="button" id="gm-cancel">都不要</button></div>
+      </div>
+    </div>
+
+    <form class="panel hidden sec" id="pl-form">
+      <div class="form">
+        <label class="f">公司<input type="text" id="pf-company" required></label>
+        <label class="f">職缺<input type="text" id="pf-role"></label>
+        <label class="f">投遞日期<input type="date" id="pf-date"></label>
+        <label class="f">最遠階段<select id="pf-stage"></select></label>
+        <label class="f">狀態<select id="pf-status"></select></label>
+        <label class="f">下次面試／截止<input type="datetime-local" id="pf-nextAt"></label>
+        <label class="f">下一步<input type="text" id="pf-next" placeholder="例：技術二面、帶作品集"></label>
+        <label class="f">職缺連結<input type="text" id="pf-link"></label>
+      </div>
+      <label class="f" style="margin-top:12px">紀錄<textarea id="pf-note"></textarea></label>
+      <p class="err" id="pf-err"></p>
+      <div class="row"><button class="btn pri" type="submit">儲存</button><button class="btn" type="button" id="pf-cancel">取消</button><span class="grow"></span><button class="btn" type="button" id="pf-delete">刪除這筆</button></div>
+    </form>
+
+    <div class="tablecard sec"><table class="stack">
+      <thead><tr><th>投遞</th><th>公司</th><th>最遠階段</th><th>狀態</th><th>下一步</th><th>紀錄</th><th></th></tr></thead>
+      <tbody id="pl-rows"></tbody>
+    </table></div>
+  </section>
+
+  <!-- 面試復盤 -->
+  <section data-view="retro">
+    <h1>重要面談復盤</h1>
+    <p class="lede">面試或其他重要面談（績效面談、薪資談判、升遷面談）一結束，就趁記憶還新，把被問的問題和你怎麼回答記下來。Claude 會逐題給回饋和更好的答法，題目也能直接加進那家公司的題庫，下次模擬面試就練得到。</p>
+    <div class="kpis" id="rt-kpis"></div>
+
+    <div class="card sec" id="vt-card">
+      <div class="card-head"><span class="tile t4" aria-hidden="true">🎙</span><div><h2>剛面完？用說的復盤</h2><p class="cap">按「用說的」自由講就好：哪家公司、第幾關、被問了哪些題目、你怎麼回答、哪裡卡住、面試官說了什麼、整體感覺。講完 Claude 會整理成下面的復盤表單，你再確認或修改。</p></div></div>
+      <textarea id="vt-talk" placeholder="也可以直接打字或貼上面試後的筆記" style="min-height:120px"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn mic-btn" type="button" id="vt-mic">🎙 用說的</button><button class="btn pri" type="button" id="vt-go">請 Claude 整理成復盤</button><span class="cap" id="vt-status" style="margin:0"></span></div>
+    </div>
+
+    <details class="card sec" id="ri-card">
+      <summary style="cursor:pointer;list-style:none"><div class="card-head" style="margin:0"><span class="tile t2" aria-hidden="true">⇪</span><div><h2>匯入以前的面試紀錄</h2><p class="cap">以前記在筆記、Excel、文件、Otter 逐字稿，或和 Claude 討論過的面試，可以一次匯進來。點開看做法。</p></div></div></summary>
+      <div style="margin-top:12px;display:grid;gap:10px">
+        <p class="cap" style="margin:0">上傳 Word、PDF、Excel、文字檔、截圖、Claude Code 的 .jsonl 或 claude.ai 的 conversations.json（可多選），或直接貼上。Claude 會把每場面試整理成一筆復盤（公司、關卡、日期、題目與你的回答），機會追蹤有變化的也會一併列出，你勾選後才會存。</p>
+        <div class="row" style="gap:8px"><label class="btn" for="ri-file" style="cursor:pointer">📎 選擇檔案</label><input type="file" id="ri-file" hidden multiple accept=".docx,.pdf,.xlsx,.xls,.pptx,.txt,.md,.csv,.json,.jsonl,image/*"><input type="text" id="ri-kw" class="grow" placeholder="對話檔很多時：只看包含這些字的對話（例：面試、Orbit Payments）" aria-label="篩選關鍵字"></div>
+        <div class="chips" id="ri-chips"></div>
+        <textarea id="ri-text" style="min-height:120px" placeholder="或直接貼上面試筆記"></textarea>
+        <div class="row"><button class="btn pri" type="button" id="ri-go">請 Claude 整理</button><span class="cap" id="ri-status" style="margin:0"></span></div>
+        <div id="ri-results" class="hidden"><ul class="list" id="ri-list"></ul><div class="row" style="margin-top:10px"><button class="btn pri" type="button" id="ri-save">匯入勾選的</button><button class="btn" type="button" id="ri-cancel">都不要</button></div></div>
+      </div>
+    </details>
+
+    <div class="grid sec" id="rt-top">
+      <div class="card">
+        <div class="card-head"><div><h2>復盤紀錄</h2><p class="cap">點一筆打開來看或修改。</p></div><button class="btn pri" id="rt-new">＋ 新增復盤</button></div>
+        <ul class="list" id="rt-list"></ul>
+      </div>
+      <div class="card">
+        <h2>我的弱項題型</h2>
+        <p class="cap">依每題的分數（1–5 分）平均，分數越低越該加強。有自評用自評，沒有就用 Claude 的評分。</p>
+        <div class="bars" id="rt-cats"></div>
+        <div class="row" style="margin-top:12px"><button class="btn sm" type="button" id="rt-autoscore">請 Claude 幫沒評分的題目評分</button><span class="cap" id="rt-autoscore-status" style="margin:0"></span></div>
+      </div>
+    </div>
+
+    <form class="card sec hidden" id="rt-form">
+      <div class="card-head"><div><h2 id="rt-form-title">新增復盤</h2><p class="cap">題目和回答寫大概就好，重點是下次能改進。</p></div><button class="btn" type="button" id="rt-close">關閉</button></div>
+      <div class="form">
+        <label class="f">公司<input type="text" id="rf-company" required></label>
+        <label class="f">職缺<input type="text" id="rf-role"></label>
+        <label class="f">關卡<input type="text" id="rf-round" placeholder="例：人資一面、技術二面" list="rf-rounds"></label>
+        <label class="f">日期<input type="date" id="rf-date"></label>
+        <label class="f">形式<select id="rf-format"><option value="視訊">視訊</option><option value="電話">電話</option><option value="現場">現場</option><option value="線上測驗">線上測驗</option></select></label>
+        <label class="f">整體感覺<select id="rf-feel"><option value="0">還沒評</option><option value="5">5・很順</option><option value="4">4・不錯</option><option value="3">3・普通</option><option value="2">2・卡住幾題</option><option value="1">1・很糟</option></select></label>
+      </div>
+      <datalist id="rf-rounds"><option value="人資一面">人資一面</option><option value="技術一面">技術一面</option><option value="技術二面">技術二面</option><option value="主管面">主管面</option><option value="三面">三面</option><option value="最終面">最終面</option></datalist>
+
+      <div class="row" style="margin-top:22px"><h3 class="grow">被問的題目</h3><button class="btn" type="button" id="rf-addq">＋ 新增一題</button></div>
+      <div id="rf-qs"></div>
+
+      <div class="form" style="margin-top:18px">
+        <label class="f">做得好的<textarea id="rf-good" placeholder="例：專案數字講得很清楚"></textarea></label>
+        <label class="f">下次要改的<textarea id="rf-bad" placeholder="例：系統設計沒先問需求就開始畫"></textarea></label>
+        <label class="f">面試官透露的資訊・要追蹤的事<textarea id="rf-follow" placeholder="例：團隊在做多雲遷移；一週內會通知結果"></textarea></label>
+      </div>
+      <p class="err" id="rf-err"></p>
+      <div class="row">
+        <button class="btn pri" type="submit" id="rf-save">儲存</button>
+        <button class="btn" type="button" id="rf-review">請 Claude 復盤</button>
+        <button class="btn" type="button" id="rf-tobank">加進這家公司的題庫</button>
+        <a class="btn" href="#practice" id="rf-practice">用這些題目再練一次</a>
+        <span class="grow"></span>
+        <span class="cap" id="rf-status" style="margin:0"></span>
+        <button class="btn" type="button" id="rf-delete">刪除</button>
+      </div>
+      <div id="rf-ai"></div>
+    </form>
+  </section>
+
+  <!-- 職缺與公司研究 -->
+  <section data-view="company">
+    <h1>職缺與公司研究</h1>
+    <p class="lede">每個職缺都可以請 Claude 對照你的履歷和戰績分析：適不適合、缺什麼、履歷該強調什麼。分析完標成「可投遞」，投了就按「已投遞」，會自動加進機會追蹤。</p>
+    <div class="kpis" id="jb2-kpis"></div>
+
+    <details class="card sec" id="find-card" open>
+      <summary style="cursor:pointer;list-style:none"><div class="card-head" style="margin:0"><span class="tile t4" aria-hidden="true">＋</span><div><h2>找新職缺</h2><p class="cap">到 LinkedIn 搜尋，或讀 Gmail 職缺通知信；收進來的職缺會出現在下面的職缺板，由 Claude 依你的求職檔案打分數。點標題可以收起來。</p></div></div></summary>
+      <div style="margin-top:14px">
+    <div id="ls-card">
+      <div class="card-head" style="margin-bottom:8px"><div><h3 style="margin:0">到 LinkedIn 搜尋</h3><p class="cap">點一下就用你的瀏覽器打開 LinkedIn 職缺搜尋結果（預設瀏覽器是 Chrome 就會在 Chrome 開）。關鍵字和地點來自「我的檔案」，可以在這裡臨時改。</p></div></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <input type="text" id="ls-kw" class="grow" placeholder="關鍵字，用逗號分開可以一次開好幾個搜尋" aria-label="搜尋關鍵字">
+        <input type="text" id="ls-loc" placeholder="地點，例：台灣、Taipei" aria-label="地點" style="max-width:180px">
+        <select id="ls-time" aria-label="刊登時間"><option value="r86400">過去 24 小時</option><option value="r604800" selected>過去一週</option><option value="r2592000">過去一個月</option><option value="">不限</option></select>
+        <select id="ls-remote" aria-label="工作型態"><option value="">不限型態</option><option value="2">遠端</option><option value="3">混合</option><option value="1">到辦公室</option></select>
+      </div>
+      <div class="row" id="ls-links" style="gap:8px;flex-wrap:wrap;margin-top:10px"></div>
+      <p class="cap" id="ls-more" style="margin:8px 0 0"></p>
+    </div>
+
+    <div class="panel" style="margin-top:14px">
+        <h3>讀 Gmail 職缺通知信</h3>
+        <p class="cap">LinkedIn 與 Cake 近 3 天的通知信，讀完由 Claude 依你的求職檔案評分。</p>
+        <div class="row"><button class="btn pri" id="jb-gmail">讀取通知信</button><button class="btn" id="jb-score">評分</button></div>
+        <p class="cap" id="jb-report"></p>
+    </div>
+
+      </div>
+    </details>
+
+
+    <div class="card sec">
+      <div class="card-head"><div><h2>職缺板</h2><p class="cap">收進來的職缺、機會追蹤裡的投遞和你自己加的職缺都在這裡。</p></div><button class="btn pri" type="button" id="jd-add-btn">＋ 加一個職缺</button></div>
+      <div class="row" style="margin-bottom:6px">
+        <div class="tabs" id="jb2-tabs" role="tablist"></div>
+        <input type="text" id="jb2-q" placeholder="搜尋公司或職稱" aria-label="搜尋職缺" style="max-width:240px">
+        <select id="jb2-min" aria-label="分數"><option value="0">所有分數</option><option value="60">60 分以上</option><option value="75">75 分以上</option><option value="85">85 分以上</option></select>
+        <select id="jb2-when" aria-label="時間"><option value="">所有時間</option><option value="7">近 7 天</option><option value="30">近 30 天</option><option value="90">近 3 個月</option><option value="custom">自訂區間…</option></select>
+        <span class="row hidden" id="jb2-range" style="gap:6px;flex-wrap:nowrap"><input type="date" id="jb2-from" aria-label="開始日期"><span class="cap" style="margin:0">–</span><input type="date" id="jb2-to" aria-label="結束日期"></span>
+      </div>
+      <form class="hidden" id="jd-form" style="background:var(--sunk);border-radius:18px;padding:16px;margin:10px 0">
+        <div class="form">
+          <label class="f">公司<input type="text" id="jd-company" required></label>
+          <label class="f">職稱<input type="text" id="jd-title" required></label>
+          <label class="f">職缺連結（選填）<input type="text" id="jd-url" placeholder="https://"></label>
+          <label class="f">地點／薪資（選填）<input type="text" id="jd-loc"></label>
+        </div>
+        <label class="f" style="margin-top:10px">職缺描述（貼上 JD 分析最準；沒有的話 Claude 會上網找）<textarea id="jd-text" style="min-height:140px"></textarea></label>
+        <div class="row" style="margin-top:10px"><button class="btn pri" type="submit">加入並分析</button><button class="btn" type="button" id="jd-cancel">取消</button><span class="cap" id="jd-form-status" style="margin:0"></span></div>
+      </form>
+      <ul class="list" id="jb2-list"></ul>
+    </div>
+
+    <div class="card sec hidden" id="fit-card">
+      <div class="card-head"><div><h2 id="fit-title">職缺分析</h2><p class="cap" id="fit-sub"></p></div><button class="btn sm" type="button" id="fit-close">關閉</button></div>
+      <div class="row" id="fit-actions"></div>
+      <p class="cap" id="fit-status" style="margin:8px 0 0"></p>
+      <div id="fit-body"></div>
+    </div>
+
+    <details class="card sec" id="ci-card">
+      <summary style="cursor:pointer;list-style:none"><div class="card-head" style="margin:0"><span class="tile t2" aria-hidden="true">⇪</span><div><h2>匯入以前的分析</h2><p class="cap">以前在 Claude 或 Claude Code 裡分析過的職缺、研究過的公司、整理過的題庫，可以匯進來。點開看做法。</p></div></div></summary>
+      <div style="margin-top:14px;display:grid;gap:12px">
+        <p class="cap" style="margin:0">上傳 Claude Code 的 session 檔（<code>~/.claude/projects/</code> 底下的 .jsonl，可多選）、claude.ai 匯出的 conversations.json，或當時存下的 Markdown／PDF／Word／Excel（例如一列一個職缺的追蹤表）。檔案只在你的瀏覽器裡讀取。</p>
+        <div><label class="btn sm" for="ci-file" style="cursor:pointer">選擇檔案</label><input type="file" id="ci-file" hidden multiple accept=".jsonl,.json,.md,.txt,.pdf,.docx,.xlsx,.xls,.ods,.csv,.pptx"></div>
+        <div>
+          <b style="font-size:14px">claude.ai 分享連結</b>
+          <p class="cap" style="margin:4px 0 8px">這個頁面打不開外部網址，所以要請 Chrome 裡的 Claude（Claude in Chrome）幫忙：貼上連結（一行一個）→ 複製指令 → 到 Chrome 的 Claude 側邊欄貼上執行。讀完的對話會自動出現在下面的清單。也可以自己打開連結，全選複製後貼到下面的文字框。</p>
+          <textarea id="ci-links" style="min-height:70px" placeholder="https://claude.ai/share/…"></textarea>
+          <div class="row" style="margin-top:8px"><button class="btn sm" type="button" id="ci-link-copy">複製匯入指令</button><span class="cap" id="ci-link-status" style="margin:0"></span></div>
+        </div>
+        <div id="ci-convs" class="hidden">
+          <div class="row"><input type="text" id="ci-q" placeholder="用公司名稱或關鍵字篩選（例：Orbit Payments、JD、職缺分析）" class="grow"><button class="btn sm" type="button" id="ci-all">全選目前列出的</button></div>
+          <ul class="list" id="ci-conv-list" style="max-height:320px;overflow:auto;margin-top:8px"></ul>
+        </div>
+        <label class="f">或直接貼上當時的分析<textarea id="ci-text" style="min-height:120px" placeholder="貼在這裡"></textarea></label>
+        <div class="row"><button class="btn pri" type="button" id="ci-go">請 Claude 整理</button><span class="cap" id="ci-status" style="margin:0"></span></div>
+        <div id="ci-results" class="hidden">
+          <ul class="list" id="ci-list"></ul>
+          <div class="row" style="margin-top:10px"><button class="btn pri" type="button" id="ci-save">匯入勾選的</button><button class="btn" type="button" id="ci-cancel">都不要</button></div>
+        </div>
+      </div>
+    </details>
+
+    <h2 class="sec" id="co-title" style="font-size:22px">公司研究與面試準備</h2>
+    <form class="row sec" id="co-form">
+      <input type="text" id="co-name" placeholder="公司名稱" aria-label="公司名稱" required>
+      <input type="text" id="co-role" placeholder="職缺（選填）" aria-label="職缺">
+      <input type="text" id="co-stage" placeholder="下一關（選填，例：技術二面）" aria-label="下一關">
+      <button class="btn pri" type="submit">打開</button>
+    </form>
+    <div class="row" id="co-recent" style="margin-top:12px"></div>
+
+    <div id="co-body" class="hidden">
+      <div class="sec">
+        <h2>認識這家公司</h2>
+        <p class="cap">Claude 上網整理產品、近期動態、公司體質與員工評價，每個事實都附來源。</p>
+        <div class="row"><button class="btn pri" id="co-research">研究這家公司</button><button class="btn hidden" id="co-research-stop">停止</button><span class="cap" id="co-research-status"></span></div>
+        <div id="co-brief"></div>
+        <ul class="cap" id="co-brief-src"></ul>
+      </div>
+      <div class="sec">
+        <div class="row"><h2 class="grow">面試方向與題庫</h2><a class="btn" href="#practice" id="co-practice">用這份題庫練習</a></div>
+        <p class="cap">找 Glassdoor、Blind、PTT、Dcard、面試趣上的真實面試心得；有出處的題目附連結，依職缺推測的標「推測」。</p>
+        <div class="row"><button class="btn pri" id="co-prep">整理面試題庫</button><button class="btn hidden" id="co-prep-stop">停止</button><span class="cap" id="co-prep-status"></span></div>
+        <div id="co-prep-out"></div>
+      </div>
+      <div class="sec" id="co-qs-wrap">
+        <h2>題目清單</h2>
+        <p class="cap">從題庫抽出來的，可以在模擬面試裡指定要問。</p>
+        <div id="co-qs"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 語音模擬面試 -->
+  <section data-view="practice">
+    <h1>模擬演練</h1>
+    <p class="lede">Claude 扮演面試官，一題一題問、會追問。按麥克風回答，說完再按一次送出；結束後給你逐題 STAR 回饋與更好的回答示範。</p>
+
+    <div class="grid sec" id="pr-setup">
+      <div class="panel">
+        <h2>這次要練哪個職缺</h2>
+        <p class="cap">從你投遞中、收藏的職缺或研究過的公司挑，也可以自己輸入。</p>
+        <label class="f">選擇職缺<select id="pr-job"></select></label>
+        <div class="form" style="margin-top:12px">
+          <label class="f">公司<input type="text" id="pr-company" placeholder="不填就是通用練習"></label>
+          <label class="f">職缺<input type="text" id="pr-role"></label>
+          <label class="f">語言<select id="pr-lang"><option value="zh">中文</option><option value="en">英文</option></select></label>
+          <label class="f">重點<select id="pr-focus"><option value="混合">混合</option><option value="行為題">行為題</option><option value="技術題">技術題</option><option value="題庫指定題">題庫指定題</option><option value="弱項加強">弱項加強</option></select></label>
+          <label class="f">面試官角色<select id="pr-persona">
+            <option value="auto">依關卡自動</option>
+            <option value="hr">招募人員／HR：動機、經歷、期望、文化</option>
+            <option value="hm">用人主管：做過什麼、怎麼帶結果、適不適合團隊</option>
+            <option value="eng">資深工程師：技術深度、系統設計、除錯</option>
+            <option value="xfn">跨部門夥伴（PM／業務）：溝通、合作、衝突</option>
+            <option value="exec">高階主管（總監／VP）：影響力、判斷、長期方向</option>
+            <option value="bar">Bar raiser：高標準、一直追問到底</option>
+          </select></label>
+          <label class="f">嚴苛程度<select id="pr-strict">
+            <option value="friendly">友善：會給提示，適合剛開始練</option>
+            <option value="normal" selected>一般：像真實面試</option>
+            <option value="strict">嚴格：答不清楚就追問到底</option>
+            <option value="stress">壓力面試：質疑、打斷、挑戰你的說法</option>
+          </select></label>
+        </div>
+      <div id="pr-picker" class="hidden" style="margin-top:12px">
+        <p class="cap">勾選要被問的題目（不勾就由面試官從題庫挑）：</p>
+        <div id="pr-qs" style="max-height:240px;overflow:auto"></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn pri" id="pr-start">開始面試</button>
+        <label class="row cap" style="margin:0"><input type="checkbox" id="pr-voice" checked style="min-height:auto"> 面試官出聲</label>
+        <span class="cap" id="pr-caps"></span>
+      </div>
+      </div>
+      <div class="panel">
+        <div class="card-head"><div><h2>面試官會參考的資料</h2><p class="cap">來自「職缺與公司研究」與「重要面談復盤」，面試官會照這些出題和追問。</p></div></div>
+        <ul class="list" id="pr-sources"></ul>
+        <div id="pr-brief-peek"></div>
+      </div>
+    </div>
+
+    <div id="pr-session" class="hidden sec">
+      <div class="row" style="margin-bottom:10px">
+        <b id="pr-who"></b><span class="cap" id="pr-meta" style="margin:0"></span><span class="grow"></span>
+        <span class="cap num" id="pr-clock" style="margin:0"></span>
+        <span class="cap" id="pr-saved" style="margin:0"></span>
+        <button class="btn" id="pr-interim" disabled>先看目前回饋</button>
+        <button class="btn" id="pr-pause">暫停，之後再繼續</button>
+        <button class="btn" id="pr-finish" disabled>結束並看回饋</button>
+        <button class="btn hidden" id="pr-again">再練一場</button>
+      </div>
+      <div class="chat" id="pr-chat" aria-live="polite"></div>
+      <p class="err" id="pr-err"></p>
+      <div class="row" id="pr-controls" style="margin-top:14px;gap:16px">
+        <button class="mic" id="pr-mic" disabled>回答</button>
+        <span class="cap" id="pr-hint" style="margin:0"></span>
+        <button class="btn sm hidden" id="pr-skip">略過朗讀</button>
+        <input type="text" id="pr-typed" class="grow" placeholder="或用打字回答，Enter 送出" aria-label="打字回答" disabled>
+      </div>
+      <div id="pr-fb" class="sec"></div>
+    </div>
+
+    <div class="sec" id="pr-hist-wrap">
+      <div class="card">
+        <h2>各職缺的練習狀況</h2>
+        <p class="cap">每個職缺練了幾次、分數有沒有進步、下次該改什麼。點一張卡片看那個職缺的每一場紀錄。</p>
+        <div class="jobcards" id="pr-jobs"></div>
+      </div>
+      <div class="card sec" id="pr-hist-card">
+        <div class="card-head"><div><h2 id="pr-hist-title">所有練習紀錄</h2><p class="cap">每一輪對話都會自動存檔。點一列看當時的逐題回饋與逐字稿，沒做完的可以接著練。</p></div><button class="btn sm hidden" id="pr-hist-all">看全部</button></div>
+        <div class="tablecard" style="box-shadow:none;padding:0"><table class="stack"><thead><tr><th>日期</th><th>職缺</th><th>重點</th><th>分數</th><th>總評</th></tr></thead><tbody id="pr-hist"></tbody></table></div>
+      </div>
+      <div class="card sec hidden" id="pr-past">
+        <div class="card-head"><div><h2 id="pr-past-title"></h2><p class="cap" id="pr-past-meta"></p></div><div class="row" style="gap:8px"><button class="btn" id="pr-past-analyze">先分析目前的回答</button><button class="btn pri" id="pr-past-resume">接著練</button><button class="btn" id="pr-past-del">刪除</button><button class="btn" id="pr-past-close">關閉</button></div></div>
+        <div id="pr-past-fb"></div>
+        <details style="margin-top:14px"><summary>逐字稿</summary><div class="chat" id="pr-past-chat" style="margin-top:10px;box-shadow:none;background:var(--sunk)"></div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 我的求職檔案 -->
+  <section data-view="setup">
+    <h1>我的檔案</h1>
+    <p class="lede">上傳履歷、寫下想找的工作，每週目標、職缺推薦、公司研究後的面試準備和模擬面試都會以這份檔案為依據。資料只存在這個 Artifact 的資料庫，只有你看得到。</p>
+
+    <div class="card sec" id="md-card">
+      <div class="card-head" style="margin-bottom:8px"><span class="tile t4" aria-hidden="true">✦</span><div><h2>Claude 模型</h2><p class="cap">整個職涯秘書呼叫 Claude 時用的模型。改了馬上生效，不用按儲存。</p></div></div>
+      <div class="form">
+        <label class="f">模型等級
+          <select id="st-tier"><option value="">自動（依你方案的預設，通常是標準）</option><option value="complex">最強：分析最仔細，比較慢、用量較多</option><option value="default">標準</option><option value="quick">快速：最省，只適合分類，不建議</option></select></label>
+        <label class="f">指定模型（選填；方案用不了時會改用左邊的等級）
+          <select id="st-model-pick">
+            <option value="">不指定，用左邊的等級</option>
+            <option value="claude-opus-5-6">Claude Opus 5.6（claude-opus-5-6）：深入分析</option>
+            <option value="claude-sonnet-5-6">Claude Sonnet 5.6（claude-sonnet-5-6）：快又好，日常用</option>
+            <option value="claude-haiku-5-5">Claude Haiku 5.5（claude-haiku-5-5）：最快最省</option>
+            <option value="claude-fable-5-2">Claude Fable 5.2（claude-fable-5-2）：最強，方案不一定能用</option>
+            <option value="claude-opus-5-5">Claude Opus 5.5（claude-opus-5-5）</option>
+            <option value="claude-sonnet-5-5">Claude Sonnet 5.5（claude-sonnet-5-5）</option>
+            <option value="custom">其他，自己輸入模型 ID…</option>
+          </select>
+          <input type="text" id="st-model" class="hidden" placeholder="輸入模型 ID，例：claude-sonnet-5-6" spellcheck="false" style="margin-top:8px"></label>
+      </div>
+      <p class="cap" id="st-model-status" style="margin:10px 0 0"></p>
+      <details id="ra-box" style="margin-top:14px;background:var(--sunk);border-radius:18px;padding:14px 16px">
+        <summary style="cursor:pointer;font-weight:700">用現在的模型重新分析全部資料</summary>
+        <p class="cap" style="margin:8px 0 10px">換模型後，勾選要重新跑的項目。會一項一項依序跑，可以隨時停止，已經跑完的會保留。工作戰績和面試復盤是你自己寫的內容，不會被改動。</p>
+        <div id="ra-opts" style="display:grid;gap:8px"></div>
+        <div class="row" style="margin-top:12px"><button class="btn pri" type="button" id="ra-go">開始重新分析</button><button class="btn hidden" type="button" id="ra-stop">停止</button><span class="cap" id="ra-status" style="margin:0"></span></div>
+      </details>
+    </div>
+
+    <div class="card sec" id="pii-card">
+      <div class="card-head" style="margin-bottom:8px"><span class="tile t3" aria-hidden="true">⛨</span><div><h2>個資保護</h2><p class="cap">送給 AI 之前，先把能認出你或別人的資料換成代號（例如 ⟦NAME_1⟧），AI 回覆後再換回原文。對照表只在你的瀏覽器裡，不會送出。標準是美國衛福部 HIPAA Safe Harbor 的 18 類識別資訊。</p></div></div>
+      <label class="pii-chk"><input type="checkbox" id="pii-on"> 送給 AI 之前先遮個資（建議開著）</label>
+      <details style="margin-top:10px"><summary class="cap" style="margin:0;cursor:pointer">會遮哪些、不遮哪些</summary>
+        <p class="cap" style="margin:8px 0 0"><b>會遮：</b>下面列的姓名和詞、信件寄件人的姓名、電話與傳真、Email、身分證與居留證、護照、健保卡號、病歷號、銀行帳號與信用卡、證照字號、車牌與車身號碼、裝置序號、IP、個人頁面網址（LinkedIn、GitHub 等）、完整地址（區以下）、生日、89 歲以上的年齡。履歷裡的任職期間只留年份。公司信箱只遮 @ 前面，保留公司網域。</p>
+        <p class="cap" style="margin:6px 0 0"><b>不遮：</b>學校、公司、職稱、技能、年資、縣市、薪資、面試時間，這些是分析需要的。</p>
+        <p class="cap" style="margin:6px 0 0"><b>做不到的：</b>圖片裡的文字和照片沒辦法自動遮，附圖時會先提醒你。沒列在下面的人名（例如你在面試復盤裡寫的面試官全名）也不一定遮得到，可以加進「其他要遮的詞」。</p>
+      </details>
+      <div class="form" style="margin-top:12px">
+        <label class="f">我的姓名和別名（一行一個）<textarea id="pii-names" style="min-height:110px" placeholder="例：&#10;陳志明&#10;志明&#10;Grant Chen&#10;Grant"></textarea></label>
+        <label class="f">其他要遮的詞（一行一個，例如推薦人姓名、專案代號）<textarea id="pii-terms" style="min-height:110px" placeholder="例：&#10;王大同&#10;曙光計畫"></textarea></label>
+      </div>
+      <div class="row" style="margin-top:8px;gap:8px"><button class="btn" type="button" id="pii-suggest">從履歷找出我的名字</button><span class="cap" id="pii-suggest-status" style="margin:0"></span></div>
+      <div style="display:grid;gap:8px;margin-top:12px">
+        <label class="pii-chk"><input type="checkbox" id="pii-preview"> 每次送出前先讓我看遮好的內容</label>
+        <label class="pii-chk"><input type="checkbox" id="pii-imgok"> 附圖時不用再提醒</label>
+      </div>
+      <details style="margin-top:12px"><summary class="cap" style="margin:0;cursor:pointer">試試看：貼一段文字，看送出去會變成什麼</summary>
+        <textarea id="pii-try" style="min-height:90px;margin-top:8px" placeholder="例：我是陳志明，電話 (02)0000-0000，住台北市大安區範例路 100 號"></textarea>
+        <pre class="prompt" id="pii-try-out" translate="no"></pre>
+      </details>
+      <div class="row" style="margin-top:12px"><button class="btn pri" type="button" id="pii-save">儲存</button><span class="cap" id="pii-status" style="margin:0"></span></div>
+    </div>
+
+    <details class="card sec" id="sk-card">
+      <summary style="cursor:pointer;list-style:none"><div class="card-head" style="margin:0"><span class="tile t2" aria-hidden="true">✎</span><div><h2>AI 指示（Skills）</h2><p class="cap">每個分析功能請 Claude 做事的方式，例如面試官怎麼問、教練怎麼評、職缺怎麼分析。預設是 repo 裡 <code>skills/</code> 的 SKILL.md；你可以改成自己的版本，改了馬上生效，隨時可以還原。點開來看或修改。</p></div></div></summary>
+      <div style="margin-top:14px">
+        <div class="row" style="gap:10px"><select id="sk-pick" class="grow" aria-label="選擇要看的 AI 指示"></select><span class="pill" id="sk-state"></span></div>
+        <p class="cap" id="sk-desc" style="margin:8px 0"></p>
+        <textarea id="sk-text" spellcheck="false" aria-label="SKILL.md 內容" style="min-height:380px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.6"></textarea>
+        <details style="margin-top:8px"><summary class="cap" style="margin:0">程式會另外附上的內容（不能改）</summary><p class="cap" id="sk-locked" style="margin:6px 0 0"></p></details>
+        <div class="row" style="margin-top:10px;gap:8px"><button class="btn pri" type="button" id="sk-save">儲存</button><button class="btn" type="button" id="sk-reset">還原成預設</button><button class="btn" type="button" id="sk-download">下載 SKILL.md</button><label class="btn" for="sk-file" style="cursor:pointer">匯入 SKILL.md</label><input type="file" id="sk-file" hidden accept=".md,text/markdown,text/plain"><span class="cap" id="sk-status" style="margin:0"></span></div>
+      </div>
+    </details>
+
+    <div class="grid sec">
+      <div class="card">
+        <div class="card-head"><span class="tile t1">1</span><div><h2>履歷</h2><p class="cap">PDF、Word（.docx）或純文字檔。檔案在你的瀏覽器裡讀成文字後存起來，原始檔不會上傳。</p></div></div>
+        <label class="drop" id="rs-drop" for="rs-file"><b id="rs-drop-title">點這裡選擇履歷檔，或拖曳進來</b><small id="rs-drop-sub">支援 .pdf、.docx、.txt、.md</small>
+          <input type="file" id="rs-file" accept=".pdf,.docx,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" hidden></label>
+        <p class="cap" id="rs-status" style="margin:10px 0 0"></p>
+        <details id="rs-details" style="margin-top:10px"><summary>看／修改讀出來的文字（掃描檔讀不到字時，可以直接貼上履歷內容）</summary>
+          <textarea id="rs-text" style="min-height:220px;margin-top:8px" placeholder="履歷內容"></textarea>
+          <div class="row" style="margin-top:8px"><button class="btn" type="button" id="rs-save">儲存履歷文字</button></div>
+        </details>
+      </div>
+
+      <form class="card" id="tg-form">
+        <div class="card-head"><span class="tile t4">2</span><div><h2>想找的工作</h2><p class="cap">寫得越具體，推薦的職缺和練習的題目就越準。</p></div></div>
+        <div class="form">
+          <label class="f">目標職稱<input type="text" id="tg-roles" placeholder="例：Backend Engineer、Data Engineer、Product Manager"></label>
+          <label class="f">年資與層級<input type="text" id="tg-level" placeholder="例：5 年、Senior"></label>
+          <label class="f">地點／遠端<input type="text" id="tg-loc" placeholder="例：台北、可遠端"></label>
+          <label class="f">期望薪資<input type="text" id="tg-salary" placeholder="例：年薪 150 萬以上"></label>
+          <label class="f">想去的產業／公司類型<input type="text" id="tg-ind" placeholder="例：外商、SaaS、金融科技"></label>
+          <label class="f">不考慮的<input type="text" id="tg-no" placeholder="例：輪班、外派、博弈"></label>
+        </div>
+        <label class="f" style="margin-top:12px">其他想讓秘書知道的<textarea id="tg-note" placeholder="例：想從後端轉往資料工程；英文面試比較弱"></textarea></label>
+        <div class="row" style="margin-top:14px"><button class="btn pri" type="submit">儲存</button><span class="cap" id="tg-status" style="margin:0"></span></div>
+      </form>
+    </div>
+
+    <div class="card sec">
+      <div class="card-head"><span class="tile t2">3</span><div><h2>求職檔案摘要</h2><p class="cap">Claude 依履歷和目標整理成一份給秘書用的摘要：代表專案、技能、適合的職缺方向，以及履歷和目標之間的落差。可以自己再改。</p></div></div>
+      <div class="row"><button class="btn pri" type="button" id="pf-gen">請 Claude 整理</button><select id="pf-tier" aria-label="整理用的模型"><option value="">用上面設定的模型</option><option value="complex">這次用最強</option><option value="default">這次用標準</option></select><span class="cap" id="pf-gen-status" style="margin:0"></span></div>
+      <textarea id="st-profile" style="min-height:300px;margin-top:12px" placeholder="按上面的按鈕讓 Claude 整理，或自己寫：&#10;## 經歷摘要&#10;## 代表專案（最好有數字）&#10;## 技能&#10;## 適合的職缺方向&#10;## 履歷和目標的落差"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" type="button" id="pf-save">儲存摘要</button><span class="cap" id="pf-save-status" style="margin:0"></span></div>
+    </div>
+
+    <form class="card sec" id="st-form">
+      <h2>其他設定</h2>
+      <div class="form" style="margin-top:10px">
+        <label class="f">每週追蹤的 Google 試算表連結
+          <input type="text" id="st-sheet" placeholder="https://docs.google.com/spreadsheets/d/…/edit"></label>
+        <label class="f">追蹤分頁名稱<input type="text" id="st-tab" placeholder="5週追蹤"></label>
+        <label class="f">LinkedIn 搜尋關鍵字（不填就用目標職稱）<input type="text" id="st-kw" placeholder="backend engineer, data engineer"></label>
+      </div>
+      <p class="cap" style="margin-top:10px">試算表必須是原生 Google 試算表：在雲端硬碟打開 weekly_plan.xlsx →「檔案 → 另存為 Google 試算表」，再貼上新檔的連結。</p>
+      <div class="row"><button class="btn pri" type="submit">儲存設定</button><span class="cap" id="st-status" style="margin:0"></span></div>
+    </form>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/15.0.7/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script src="lib.js"></script>
+<script src="pii.js"></script>
+<script src="skills.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#pl-form input,#pl-form textarea,#pl-form select,#co-form input,#pr-setup input:not(.pr-q),#pr-setup select,#pn-form input,#pn-adjust,#tg-form input,#tg-form textarea,#lc-form input,#lc-form select,#lc-form textarea,#wn-raw,#vt-talk,#ai-text,#lf-code,#pi-text,#ri-text,#ls-kw,#ls-loc,#ti-text,#tk-note,#jd-form input,#jd-text').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

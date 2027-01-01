@@ -1,0 +1,17 @@
+{
+  "name": "career-personal-assistant",
+  "version": "1.0.0",
+  "private": true,
+  "description": "職涯秘書 Career Personal Assistant — personal career tracking, job analysis, company research, and mock interview practice.",
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "dev": "node scripts/build-web.mjs && node server.js",
+    "start": "node server.js",
+    "test": "node --test artifact/lib.test.js artifact/pii.test.js",
+    "lint": "node --check server.js && node --check scripts/build-web.mjs && node --check artifact/app.js && node --check artifact/lib.js && node --check artifact/pii.js && node --check web/runtime/ai.js && node --check web/runtime/gmail.js && node --check web/runtime/main.js && node --check web/runtime/settings-ui.js"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "express": "^5.1.0"
+  }
+}

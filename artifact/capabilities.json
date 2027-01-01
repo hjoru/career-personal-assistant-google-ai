@@ -1,0 +1,13 @@
+{
+  "assets": {},
+  "db": { "rules": [{ "path": "", "read": "owner", "write": "owner" }] },
+  "dictation": {},
+  "mcp": {
+    "servers": [
+      { "server": "Gmail", "tools": ["search_threads", "get_thread"] },
+      { "server": "Google Sheets", "tools": ["get_values", "update_values"] }
+    ]
+  },
+  "sample": { "images": true, "webSearch": true },
+  "tts": {}
+}
