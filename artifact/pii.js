@@ -48,6 +48,15 @@
   const ROAD_CH = `(?:(?![市縣區鄉鎮村里])[${CJK}0-9一二三四五六七八九十])`;
   const NUM_CH = "[0-9一二三四五六七八九十]";
   const RULES = [
+    // API keys / access tokens（優先遮罩，避免金鑰被送給 AI）
+    { type: "API_KEY", re: /(?<![A-Za-z0-9_-])sk-ant-[A-Za-z0-9_-]{20,}/g },
+    { type: "API_KEY", re: /(?<![A-Za-z0-9_-])AIza[0-9A-Za-z_-]{35}(?![A-Za-z0-9_-])/g },
+    { type: "API_KEY", re: /(?<![A-Za-z0-9])(?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16}(?![A-Za-z0-9])/g },
+    { type: "API_KEY", re: /((?:aws_secret_access_key|aws\s+secret(?:\s+access)?\s+key)\s*[:=]\s*["']?)([A-Za-z0-9/+=]{40})(?=["'\s]|$)/dgi, group: 2 },
+    { type: "API_KEY", re: /(?<![A-Za-z0-9_])(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{22,})/g },
+    { type: "API_KEY", re: /(?<![A-Za-z0-9_-])sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}/g },
+    { type: "API_KEY", re: /((?:Authorization\s*:\s*)?Bearer\s+)([A-Za-z0-9._~+/=-]{20,})/dgi, group: 2 },
+    { type: "API_KEY", re: /((?:api[_ -]?key|access[_ -]?token|auth[_ -]?token|client[_ -]?secret)\s*[:=]\s*["']?)([A-Za-z0-9._~+/=-]{16,})(?=["'\s,;]|$)/dgi, group: 2 },
     // 6. Email（redact-pii 的規則，網域補上連字號）
     { type: "EMAIL", re: /[A-Za-z0-9_.+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g },
     // 14. 個人頁面網址：職缺和公司網址不是個人資訊，不遮
@@ -196,8 +205,8 @@
 
   // 給 AI 的說明：代號照抄，不要猜
   const NOTE = {
-    zh: "\n\n---\n個資保護：文中 ⟦NAME_1⟧、⟦EMAIL_1⟧、⟦PHONE_1⟧ 這類代號代表被隱藏的個人資料。需要提到時，原封不動照抄代號（含 ⟦ ⟧），不要猜測真實內容，也不要翻譯或改寫代號。",
-    en: "\n\n---\nPrivacy: placeholders such as ⟦NAME_1⟧, ⟦EMAIL_1⟧ or ⟦PHONE_1⟧ stand for hidden personal details. When you need to refer to one, copy the placeholder exactly, brackets included. Do not guess what it hides, and do not translate or rewrite it.",
+    zh: "\n\n---\n個資保護：文中 ⟦NAME_1⟧、⟦EMAIL_1⟧、⟦PHONE_1⟧、⟦API_KEY_1⟧ 這類代號代表被隱藏的個人資料或金鑰。需要提到時，原封不動照抄代號（含 ⟦ ⟧），不要猜測真實內容，也不要翻譯或改寫代號。",
+    en: "\n\n---\nPrivacy: placeholders such as ⟦NAME_1⟧, ⟦EMAIL_1⟧, ⟦PHONE_1⟧ or ⟦API_KEY_1⟧ stand for hidden personal details or credentials. When you need to refer to one, copy the placeholder exactly, brackets included. Do not guess what it hides, and do not translate or rewrite it.",
   };
   function withNote(input, lang) {
     const note = NOTE[lang] || NOTE.zh;

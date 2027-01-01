@@ -4,29 +4,65 @@
 
 **Turn every interview and every win into leverage for your next move.**
 
-A personal career assistant that runs on claude.ai, built as a single Claude Artifact. When you're exploring opportunities, it helps you find and analyze roles, research companies, build question banks and track conversations. While you're employed, it helps you log work wins, debrief important conversations and practice skills. Weekly goals and voice mock practice are useful either way. Everything lives on one page. There's no API key: Claude calls run on your own claude.ai plan.
+A personal career assistant running on **Google AI Studio** with the **Gemini API**. When you're exploring opportunities, it helps you find and analyze roles, research companies, build question banks and track conversations. While you're employed, it helps you log work wins, debrief important conversations and practice skills. Weekly goals and voice mock practice are useful either way. Everything lives on one page. The server reads `GEMINI_API_KEY` from **Settings > Secrets** (you never paste an API key into the app UI, though **you must configure `GEMINI_API_KEY` once before use**).
 
-The interface comes in **English and Chinese**. Switch with one click in the top-right corner (it defaults to your browser language). In English mode, Claude's analyses, mock interviews and feedback are in English too.
+The interface comes in **English and Chinese**. Switch with one click in the top-right corner (it defaults to your browser language). In English mode, AI analyses, mock interviews and feedback are in English too.
 
-The instructions behind every analysis are published as [Claude skills](#ai-instructions-skills) (`SKILL.md`). You can rewrite the interviewer, coach and analysis right inside the page, or use the skills on their own in claude.ai or Claude Code.
+The instructions behind every analysis are published as standard [`SKILL.md`](#ai-instructions-skills) files. You can rewrite the interviewer, coach and analysis right inside the page.
 
-![Overview](docs/screenshots/en/overview.png)
+![Overview](docs/screenshots/overview.png)
 
 > Screenshots use fictional sample data.
 
-## Quick start (no coding, about 5 minutes)
+## Quick start (import from GitHub into Google AI Studio)
 
-1. Install the [Claude desktop app](https://claude.ai/download) and sign in with your claude.ai account (Pro or above recommended).
-2. Open the **Code** tab at the top of the app and pick an empty folder (for example, create a "Career Assistant" folder in Documents).
-3. Paste this whole message and send it. Click "Allow" when asked:
+This app runs on Google AI Studio and calls Gemini from the server using **`GEMINI_API_KEY`** (never sent to the browser). Set it up in five steps:
 
-   > Install Career Personal Assistant for me: download https://github.com/hjoru/career-personal-assistant, read install/SKILL.md and follow its steps to set it up on my claude.ai.
+### Step 1: Import the repo into Google AI Studio
 
-   Claude follows the repo's [install skill](install/SKILL.md): it creates your artifact, checks it works, and gives you the link.
+1. Go to [Google AI Studio](https://aistudio.google.com/), sign in with Google, and choose **BUILD → New app** in the left sidebar.
+2. In the prompt box, click **`+` (Add)** → **Import from GitHub**:
 
-4. Open the link, go to **Profile**, **upload your resume** and describe what you're looking for, and you're ready (see the next section).
+   ![Google AI Studio Import from GitHub](docs/screenshots/aistudio-import-github.png)
 
-Bookmark the link and open it directly from then on; you won't need the Code tab again. If anything goes wrong, see [detailed steps and FAQ](#setup-create-your-own-copy).
+3. Paste or select **your own copy of this repo URL** (`<your-repo-url>` — do not import the legacy Claude Artifact repo), then click **Import repository**. Wait for the import and live preview to finish.
+
+### Step 2: Create a Gemini API key
+
+1. Go to [Google AI Studio — API keys](https://aistudio.google.com/apikey).
+2. Click **Create a new project** / **Create API key** to get a Free Tier key:
+
+   ![Google AI Studio Projects (de-identified)](docs/screenshots/aistudio-projects.png)
+
+   > Project name, project ID, and creation date above are anonymized. **Free tier** is enough to get started.
+
+> **⚠️ Privacy & Free Tier notice (important)**: Under Google's Gemini API terms, content submitted on the **Free Tier** may be used to improve products and models, and Google advises not submitting sensitive or personal data. This app sends resumes, work wins, interview notes, and email summaries — even when names, contact details, and API keys are masked, your work history still carries personal context. **If privacy matters, switch to a Paid Tier (Cloud Billing enabled)** and consider enabling "Show me the hidden version before every send."
+
+> **Free Tier tip**: Daily scoring, JSON extraction, and multi-turn mock interviews work on the Free Tier. If Google Search grounding hits HTTP 429 during company research or question-bank prep, the server automatically falls back to AI knowledge and prepends a warning notice (without live source links).
+
+### Step 3: Set `GEMINI_API_KEY` in Google AI Studio
+
+1. Open **Settings** (`⚙️`) → **Secrets** in the top-right corner.
+2. Add a secret named `GEMINI_API_KEY` with your API key as the value.
+3. Save and restart the preview.
+
+### Step 4: Verify connection in Profile
+
+Open the **Profile** tab and check the **AI Settings** card at the top:
+
+- **Not configured** (gray dot): `GEMINI_API_KEY` is missing or the preview hasn't restarted yet.
+
+  ![AI Settings when GEMINI_API_KEY is missing](docs/screenshots/api-key-missing.png)
+
+- **Connected** (green dot): Shows active smart routing (`gemini-3.5-flash-lite` for fast extraction/scoring, `gemini-helium` for mock interviews and deep analysis).
+
+  ![AI Settings when GEMINI_API_KEY is ready](docs/screenshots/api-key-ready.png)
+
+### Step 5: Publish and sync with GitHub
+
+- **Publish**: Click **Publish** once the preview works as expected.
+- **⚠️ Do not share your published URL publicly**: `/api/ai/generate` does not require user login (it only enforces same-origin checks and rate limiting). Anyone with the URL can consume your `GEMINI_API_KEY` quota. To share with others, **have each person import their own copy** and configure their own key.
+- **Sync changes**: Manage GitHub push/pull under **Settings** (`⚙️`) → **GitHub**.
 
 ### First thing: upload your resume
 
@@ -34,9 +70,9 @@ Every analysis and practice session builds on your resume. **Without one, sugges
 
 1. **Upload your resume**: PDF, Word (.docx), .txt or .md; click or drag it in. If a scanned file can't be read, expand "View / edit the extracted text" and paste your resume.
 2. **Describe what you're looking for**: target roles, experience, location, expected salary, industries you want and deal-breakers. Click "Save". The more specific, the better the role scores and practice questions.
-3. **Click "Ask Claude to organize"**: Claude condenses your resume and goals into a profile summary that every feature reads afterwards.
+3. **Click "Ask AI to organize"**: AI condenses your resume and goals into a profile summary that every feature reads afterwards.
 
-![Profile: upload a resume, describe what you want, let Claude write the profile summary](docs/screenshots/en/resume.png)
+![Profile: AI Settings, Gmail connection, AI model, and privacy protection](docs/screenshots/setup.png)
 
 Where your resume is used:
 
@@ -49,7 +85,7 @@ Where your resume is used:
 
 When you have new results at work, log them in **Wins**. They're considered alongside your resume, so you don't need to re-upload it.
 
-Your resume is read into text inside your browser. **The original file is never uploaded**; the text is stored in your own artifact's database, visible only to you.
+Your resume is read into text inside your browser. **The original file is never uploaded**; the text is stored in your browser's IndexedDB, visible only on this device.
 
 ## Features
 
@@ -57,13 +93,13 @@ Your resume is read into text inside your browser. **The original file is never 
 |---|---|
 | **Overview** | Pipeline and conversation counts, this week's completion, today's tasks, upcoming conversations; type a sentence into "AI fill-in" and it files each item on the right page |
 | **Goals** | A spreadsheet-like weekly tracker: tick when done, targets and rates calculated automatically, weekly history; import from Excel, Google Sheets or screenshots; plus a recurring weekly schedule |
-| **Skills** | LeetCode: daily recommendations based on target roles and weak spots (rotating topics, no repeats), spaced review, syncing solved problems from LeetCode, and Claude reviewing your solution |
-| **Wins** | Jot down work results; Claude turns them into STAR stories and resume bullets; attach files, or extract several wins at once from files or Claude conversations |
+| **Skills** | LeetCode: daily recommendations based on target roles and weak spots (rotating topics, no repeats), spaced review, and AI reviewing your solution |
+| **Wins** | Jot down work results; AI turns them into STAR stories and resume bullets; attach files, or extract several wins at once from files or chat logs |
 | **Pipeline** | One row per company; read invitations, thank-you and rejection emails from Gmail for a date range and get proposed updates |
-| **Debriefs** | After an interview or another important conversation (performance review, salary negotiation), talk it through; Claude writes the debrief, per-question feedback and stronger answers; weak question types are tracked; import past notes |
-| **Roles** | Find new roles (LinkedIn search links, Gmail alerts) with scores; a role board for each role's status; Claude analyzes fit for any role; company research and question banks. [More ↓](#roles-and-company-research) |
-| **Mock** | Claude plays the interviewer by voice, one question at a time with follow-ups, then gives per-question STAR feedback; choose the interviewer role and strictness; every turn is autosaved and you can pause and resume. [More ↓](#mock-practice) |
-| **Profile** | Upload your resume, describe what you want, choose a Claude model, re-analyze everything after switching models; view and edit the AI instructions for each feature; privacy protection settings (personal details are hidden before anything goes to the AI, [more ↓](#privacy-protection-hide-before-sending-restore-on-the-way-back)). [More ↓](#ai-instructions-skills) |
+| **Debriefs** | After an interview or another important conversation (performance review, salary negotiation), talk it through; AI writes the debrief, per-question feedback and stronger answers; weak question types are tracked; import past notes |
+| **Roles** | Find new roles (LinkedIn search links, Gmail alerts) with scores; a role board for each role's status; AI analyzes fit for any role; company research and question banks. [More ↓](#roles-and-company-research) |
+| **Mock** | AI plays the interviewer by voice, one question at a time with follow-ups, then gives per-question STAR feedback; choose the interviewer role and strictness; every turn is autosaved and you can pause and resume. [More ↓](#mock-practice) |
+| **Profile** | Upload your resume, describe what you want, choose an AI model, connect Gmail (read-only), export/import backups; re-analyze everything after switching models; view and edit the AI instructions for each feature; privacy protection settings (personal details are hidden before anything goes to the AI, [more ↓](#privacy-protection-hide-before-sending-restore-on-the-way-back)). [More ↓](#ai-instructions-skills) |
 
 <table>
 <tr><td><img src="docs/screenshots/en/plan.png" alt="Goals: weekly tracker"></td><td><img src="docs/screenshots/en/company.png" alt="Roles & Companies"></td></tr>
@@ -232,7 +268,7 @@ Practice important conversations out loud; interviews are supported today. Claud
 
 Click any session to see its per-question feedback and full transcript.
 
-> Needs a microphone: open the artifact in Chrome or the latest Claude desktop app. Where voice isn't available, you can type.
+> Needs a microphone: open the app in Chrome or Edge with speech recognition support. Where voice isn't available, you can type.
 
 ## AI instructions (Skills)
 
@@ -271,81 +307,60 @@ The instructions behind every analysis are written as a [Claude skill](https://d
 - You're editing the *how*. The app separately adds the data (your profile, transcript, company and role) and the response format (JSON fields), which can't be edited, so changing instructions won't break the page.
 - When editing interviewer roles or strictness, keep the `- **Label** (code): description` format with the same codes as the menus so the app can find them.
 
-**Using them on their own**: every SKILL.md is a complete Claude skill. Put it in Claude Code's `~/.claude/skills/<name>/`, or upload it under Settings → Capabilities → Skills on claude.ai, and use it without this artifact (for example, ask Claude for a mock interview in a chat). Sections titled "(standalone use)" only apply when used on their own; the artifact skips them.
+**Using them on their own**: every `SKILL.md` is a standard Markdown instruction file that can be copied into other AI tools supporting custom instructions. Sections titled "(standalone use)" only apply when used on their own; the web app skips them.
 
-**Changing the defaults**: edit `skills/<name>/SKILL.md` or `SKILL.en.md`, then run `node scripts/build-skills.mjs` to regenerate `artifact/skills.js`, and update the artifact. The tests check that the two are in sync.
+**Changing the defaults**: edit `skills/<name>/SKILL.md` or `SKILL.en.md`, then run `node scripts/build-skills.mjs` to regenerate `artifact/skills.js`, and run `npm run build` to update the web bundle. The tests check that the two are in sync.
 
-## Setup (create your own copy)
+## Setup and FAQ
 
-Everyone creates **their own copy** of the artifact so data is stored in their own account. Opening someone else's artifact link doesn't work: the database is owner-only, so others see an empty shell and can't save anything (which also keeps everyone's resume and interview records private).
+This version runs on **Google AI Studio (Gemini API + browser IndexedDB)**. By default your data stays in your browser's IndexedDB on this device.
 
 ### You need
 
-- A claude.ai account (Pro or above is more comfortable; analyses and mock interviews use your Claude quota)
-- Claude Code, signed in with the same claude.ai account, with access to the Claude Artifacts tools (used to create the artifact from the files). No separate install: the **Code** tab in the [Claude desktop app](https://claude.ai/download) is Claude Code.
-
-### Option 1: Claude desktop app (no terminal)
-
-This is the [quick start](#quick-start-no-coding-about-5-minutes) above. If Claude can't download the files itself, download them manually:
-
-1. On the [GitHub page](https://github.com/hjoru/career-personal-assistant), click the green **Code → Download ZIP** and unzip it.
-2. In the desktop app's **Code** tab, pick the unzipped folder.
-3. Paste the message from step 2 of Option 2 below.
-
-### Option 2: terminal
-
-1. Download the repo and open Claude Code in the folder:
-
-   ```bash
-   git clone https://github.com/hjoru/career-personal-assistant.git
-   cd career-personal-assistant
-   claude
-   ```
-
-2. Tell Claude Code:
-
-   > Create my artifact from index.html, app.js, lib.js, pii.js, skills.js, i18n.js and i18n-en.js in `artifact/`, titled "職涯秘書 Career Personal Assistant", then declare capabilities from `artifact/capabilities.json`.
-
-   It replies with a `claude.ai/artifact/...` link. The artifact starts out visible only to you.
-
-3. Open the link and go to **Profile**: upload your resume, describe what you're looking for, and click "Ask Claude to organize" to create your profile summary. The first time the page uses Claude, Gmail or Google Sheets, claude.ai asks for permission.
+- **Gemini API key**: create one in [Google AI Studio](https://aistudio.google.com/apikey) (Free Tier works to get started), and set it as `GEMINI_API_KEY` under **Settings > Secrets** following the [Quick start](#quick-start-import-from-github-into-google-ai-studio) above.
+- **A modern browser**: Chrome, Edge, or Safari. For voice mock practice and voice debriefs, desktop Chrome or Edge is recommended.
 
 ### FAQ
 
-- **What is Claude Code? Does it cost extra?** It's Claude's mode for working with files; the Code tab in the desktop app is Claude Code. It uses your existing claude.ai plan, with no extra cost and no API key.
-- **Lots of permission prompts?** Creating the artifact and reading files ask for permission; click Allow. It only touches the folder you picked.
-- **Do I still need Claude Code afterwards?** No. Just open the artifact link in claude.ai on the web or in the desktop app. You only need it again to update.
-- **Can I share it with a friend?** Send them this README and have them create their own copy. If you share your artifact link, they can't see your data or save their own.
-- **Does it work on a phone?** Yes: open the link in a mobile browser and sign in to claude.ai. For voice mock practice, Chrome or the desktop app on a computer works best.
-- **Can anyone else see my data?** No; only your account can read or write it. See [Where your data lives](#where-your-data-lives).
+- **Why don't I paste my API key into the app UI?** Storing `GEMINI_API_KEY` in AI Studio's **Settings > Secrets** keeps it strictly on the server instead of exposing it in the browser or `localStorage`.
+- **My key is on the Free Tier and company research hits a quota error?** Google Search grounding has tighter Free Tier rate limits (HTTP 429). When triggered, the server automatically falls back to AI knowledge and prepends a warning notice (without live source links).
+- **Will switching computers or clearing browser data lose my records?** Yes, because data lives in IndexedDB on this device. Use **Profile → AI Settings → Backup data** to export a JSON backup regularly and import it whenever needed.
+- **Can I share my published URL with others?** **Do not share your published URL publicly.** `/api/ai/generate` does not require user login (it only applies same-origin checks and rate limiting), so anyone with the URL can consume your `GEMINI_API_KEY` quota. Share this repo instead so each person **imports their own copy** and sets their own `GEMINI_API_KEY` and Firebase project.
+- **Does it work on a phone?** Yes, mobile browsers automatically switch to bottom icon navigation. Desktop Chrome or Edge gives the best voice interview experience.
+- **How do I run tests?** Run `npm test` to verify tracker parsing, LeetCode spaced review, `SKILL.md` sync, HIPAA PII masking, and API key redaction.
 
 ### Optional connections
 
 | To use | Do this |
 |---|---|
-| Update the Pipeline from Gmail, read job alerts | Connect **Gmail** under Settings → Connectors on claude.ai |
-| Import the weekly tracker from Google Sheets | Connect **Google Sheets** on claude.ai and paste the sheet link under Profile → Other settings |
-| Sync LeetCode, import claude.ai share links | Install [Claude in Chrome](https://claude.ai/chrome). The page gives you instructions to paste into the Claude side panel in Chrome, and results are written back automatically |
-| Voice mock practice, voice debriefs | Open the artifact in Chrome or the latest Claude desktop app and allow the microphone |
+| Update the Pipeline from Gmail, read job alerts | Click **Sign in with Google** in Profile, Roles, or Pipeline to grant read-only Gmail access (OAuth token stays in memory only, never saved to `localStorage`) |
+| Voice mock practice, voice debriefs | Open in Chrome or Edge and allow the microphone; where voice isn't available, you can type |
+| Export / import backups | Go to **Profile → AI Settings → Backup data** to download or restore a JSON backup |
 
-### Updating later
+### Replace the Firebase project for Gmail sign-in
 
-When the repo has a new version, run `git pull`, then tell Claude Code "Update my Career Personal Assistant artifact with the files in `artifact/`" and give it your artifact link. Data lives in the artifact's database, so updating the code doesn't affect it. AI instructions you customized are kept; ones you didn't change switch to the new SKILL.md.
+`firebase-applet-config.json` in this repo points to the original author's Firebase project; **after importing the repo, Gmail sign-in will likely fail for others** due to unauthorized domains or project permissions. To enable Gmail read-only sync, replace it with your own project:
+
+1. Create or select a project in the [Firebase Console](https://console.firebase.google.com/) and enable **Authentication → Google**.
+2. Under **Authentication → Settings → Authorized domains**, add your app's domain.
+3. In [Google Cloud Console](https://console.cloud.google.com/), enable the **Gmail API**, and configure the OAuth consent screen with the read-only scope `https://www.googleapis.com/auth/gmail.readonly` and test users.
+4. **Check browser API key restrictions (important)**: in Google Cloud Console under **APIs & Services → Credentials**, verify that the Firebase browser `apiKey` in `firebase-applet-config.json` does **not** allow the Generative Language API and is **not** set to "Unrestricted" — restrict it to only the APIs needed for Firebase sign-in.
+5. Copy your own Firebase Web App config into `firebase-applet-config.json` (`projectId`, `appId`, `apiKey`, `authDomain`, `storageBucket`, `messagingSenderId`, `oAuthClientId`) and restart the app.
 
 ## Where your data lives
 
-- Data is stored in this artifact's database on claude.ai and stays with the artifact. Switch computers, browsers or open it in the Claude mobile app and you see the same data.
-- Access is owner-only. Sharing the artifact doesn't give anyone access to your data.
-- Your resume is read into text in the browser and only the text is stored; the original file is never uploaded. Images and PDFs attached to work wins are stored as artifact files.
-- When Claude analyzes something, the relevant data is sent to Claude, just like a claude.ai conversation. Analyses that search the web (finding job descriptions, company research) never include your resume or personal data.
+- Data is stored locally in your browser's IndexedDB, with JSON export/import under **Profile → Backup data**.
+- Your resume is read into text in the browser and only the text is stored; the original file is never uploaded.
+- When AI analyzes something, the relevant data is sent through the server to Gemini. Analyses that search the web (finding job descriptions, company research) never include your resume or personal data.
+- **Free Tier privacy reminder**: content sent on the Gemini API Free Tier may be used by Google to improve products and models. If you are sending sensitive resumes, work wins, or emails, consider using a **Paid Tier (Cloud Billing enabled)** and turning on pre-send preview below.
 
 ### Privacy protection: hide before sending, restore on the way back
 
-"Privacy protection" in Profile is on by default. Before every call to Claude, details that could identify you or someone else are replaced with placeholders (such as `⟦NAME_1⟧`), and Claude's reply (streamed text and JSON included) is switched back to the original. The table that maps placeholders to the original text lives only in the browser's memory for that one call. It is never sent or saved.
+"Privacy protection" in Profile is on by default. Before every call to the AI, details that could identify you or someone else are replaced with placeholders (such as `⟦NAME_1⟧` or `⟦API_KEY_1⟧`), and the AI's reply (streamed text and JSON included) is switched back to the original. The table that maps placeholders to the original text lives only in the browser's memory for that one call. It is never sent or saved.
 
 ![Profile: privacy protection settings with the names and words to hide; "Try it" shows what would be sent](docs/screenshots/en/pii.png)
 
-The standard is the [18 identifiers of the HIPAA Safe Harbor method](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html) from the US Department of Health and Human Services. Only details that can point to a specific person are hidden:
+The standard is the [18 identifiers of the HIPAA Safe Harbor method](https://www.hhs.gov/hipaa/for-professionals/special-topics/de-identification/index.html) from the US Department of Health and Human Services, plus common API key formats. Only details that can point to a specific person or secret are hidden:
 
 | Hidden | How it's found |
 |---|---|
@@ -354,43 +369,43 @@ The standard is the [18 identifiers of the HIPAA Safe Harbor method](https://www
 | Taiwan ID and resident certificate numbers | The Ministry of the Interior checksum; also hidden when the checksum fails but the text says it is an ID |
 | Phone and fax numbers | Taiwan's NCC numbering plan (09 mobile, 02–08 landline) and international `+` formats |
 | Email, IP, credit cards, US SSN, password fields | Adapted from the general rules in [redact-pii](https://github.com/solvvy/redact-pii) (MIT); credit cards also pass a Luhn check |
+| API keys & access tokens | Auto-detects Google (`AIza...`), Claude (`sk-ant-...`), AWS (`AKIA...` / `aws_secret_access_key`), OpenAI (`sk-...`), GitHub (`ghp_...` / `github_pat_...`), `Bearer` tokens, and common `api_key=` assignments |
 | Full addresses | District, road, section, lane, alley, number and floor are hidden; the city is kept |
 | Personal profile URLs | LinkedIn `/in/`, GitHub and personal social pages; job and company URLs are kept |
 | Passport, health insurance card, medical record, bank account, license and certificate numbers, license plates, device serial numbers, birth dates | Keywords around the number |
 
 **Kept on purpose**: schools, companies, job titles, skills, years of experience, cities, salary and interview times. The analysis needs them; some companies favor certain schools, for example, and hiding the school would hide that. This differs from HIPAA in two places. HIPAA hides cities too, but the city is kept here because matching a role's location needs it. HIPAA keeps only the year of dates tied to a person; here that applies to birth dates and employment periods in the resume, while interview times are kept so email scanning can fill in the tracker.
 
-**Not covered**: text and photos inside images can't be hidden automatically, so you get a reminder before an image is sent. Names that aren't on your lists (an interviewer's full name in a retro, for example) may not be caught. This reduces exposure; it is not a guarantee. How your data is handled is still governed by the AI provider's terms.
+**Not covered**: text and photos inside images can't be hidden automatically, so you get a reminder before an image is sent. Names that aren't on your lists (an interviewer's full name in a retro, for example) may not be caught. Even when names and keys are masked, resume experience itself can still reveal context. This reduces exposure; it is not a guarantee. How your data is handled is still governed by the AI provider's terms.
 
-To see exactly what is sent, turn on "Show me the hidden version before every send", or paste text under "Try it". With previews on, every send first lists which details were replaced and shows the full text that will go to Claude, and nothing is sent until you confirm. Image reminders appear here too.
+To see exactly what is sent, turn on "Show me the hidden version before every send", or paste text under "Try it". With previews on, every send first lists which details were replaced and shows the full text that will go to the AI, and nothing is sent until you confirm. Image reminders appear here too.
 
-![Check before sending: each placeholder with its original text, then exactly what will be sent to Claude](docs/screenshots/en/pii-preview.png)
+![Check before sending: each placeholder with its original text, then exactly what will be sent to the AI](docs/screenshots/en/pii-preview.png)
 
 ## Development
 
 ```
+server.js            Express server entry: static web assets, /api/ai/status, and /api/ai/generate (Gemini Interactions API + smart model routing + Search 429 fallback)
+.env.example         Environment variable template (GEMINI_API_KEY=)
 artifact/
   index.html         Page and styles
-  app.js             Logic for every page (Claude, Gmail, database calls)
+  app.js             Logic for every page (AI, Gmail, database calls)
   lib.js             Browser-independent logic: tracker parsing, LeetCode review schedule, weak-spot stats, etc.
   lib.test.js        Tests for lib.js: node --test artifact/lib.test.js
-  pii.js             Privacy masking before data goes to the AI: finds personal details, swaps in placeholders, restores the reply
+  pii.js             Privacy masking before data goes to the AI: finds personal details & API keys, swaps in placeholders, restores the reply
   pii.test.js        Tests for pii.js (all invented data): node --test artifact/pii.test.js
   skills.js          Default AI instructions generated from skills/*/SKILL.md and SKILL.en.md (don't edit by hand)
-  i18n.js            Language switching: translates on-screen text from a dictionary and asks Claude to answer in English in English mode
+  i18n.js            Language switching: translates on-screen text from a dictionary and asks AI to answer in English in English mode
   i18n-en.js         English dictionary (keys are the Chinese source text on screen)
-  capabilities.json  Capabilities the artifact declares
-skills/              SKILL.md and English SKILL.en.md for each feature (the artifact's default AI instructions)
-install/             Install skill: an AI agent follows SKILL.md to set up the app on the platform the user picks
-  platforms/         Install steps, checks and limits for each platform
-web/                 Runtime for the web version (bring your own API key); see web/README.md
-  canvas/canvas.html Loader page for Gemini Canvas (generated by scripts/build-canvas.mjs)
-.github/workflows/   pages.yml: deploy the web version to GitHub Pages, run by hand
+skills/              SKILL.md and English SKILL.en.md for each feature (default AI instructions)
+web/
+  runtime/           Web runtime (IndexedDB database, AI client, read-only Gmail OAuth, speech, AI settings UI)
+  dist/              Generated by scripts/build-web.mjs (don't edit by hand)
 scripts/
   build-skills.mjs   Bundles skills/ into artifact/skills.js
-  build-web.mjs      Builds the web version into web/dist/
-  build-canvas.mjs   Builds the Gemini Canvas loader page
+  build-web.mjs      Builds web/dist/ (and neutralizes UI copy to "AI")
 docs/screenshots/    README screenshots (sample data; en/ for English)
+docs/skills/         Migration skill guide: rewriting a Claude Artifact into a Google AI Studio web app (SKILL.md)
 ```
 
 ## License

@@ -132,3 +132,43 @@ test("從履歷推出本人姓名", () => {
   assert.deepEqual(P.suggestNames(cv), ["陳志明", "志明", "Grant Chen", "Grant"]);
   assert.deepEqual(P.suggestNames("RESUME\n姓名：林雅婷\nName: Ya-Ting Lin"), ["林雅婷", "雅婷", "Ya-Ting Lin", "Ya-Ting"]);
 });
+
+test("API key 與存取權杖遮罩（Claude、Google、AWS、GitHub、OpenAI、Bearer）", () => {
+  // 動態組裝完全虛構的測試字串，避免觸發靜態金鑰掃描
+  const fakeClaude = ["sk", "ant", "api03", "FakeTestKey1234567890abcdef"].join("-");
+  const fakeGoogle = "AIza" + "Fake0Key1234567890abcdefghijABCDEFG".slice(0, 35);
+  const fakeAwsId = "AKIA" + "IOSFODNN7EXAMPLE";
+  const fakeAwsSecret = "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY";
+  const fakeGh = "ghp_" + "FakeToken1234567890abcdEF";
+  const fakeOpenAi = ["sk", "proj", "FakeOpenAiKey1234567890abcd"].join("-");
+  const fakeBearer = "eyJhbGciOiJIUzI1NiIsFakeToken1234567890";
+
+  const src = [
+    `Claude: ${fakeClaude}`,
+    `Google: ${fakeGoogle}`,
+    `AWS: ${fakeAwsId}`,
+    `aws_secret_access_key = ${fakeAwsSecret}`,
+    `GitHub: ${fakeGh}`,
+    `OpenAI: ${fakeOpenAi}`,
+    `Authorization: Bearer ${fakeBearer}`,
+    "api_key=myCustomSecretValue12345",
+  ].join("\n");
+
+  const m = P.createMasker();
+  const out = m.mask(src);
+  for (const raw of [fakeClaude, fakeGoogle, fakeAwsId, fakeAwsSecret, fakeGh, fakeOpenAi, fakeBearer, "myCustomSecretValue12345"]) {
+    assert.ok(!out.includes(raw), `should mask ${raw.slice(0, 8)}...`);
+  }
+  assert.equal(out, [
+    "Claude: ⟦API_KEY_1⟧",
+    "Google: ⟦API_KEY_2⟧",
+    "AWS: ⟦API_KEY_3⟧",
+    "aws_secret_access_key = ⟦API_KEY_4⟧",
+    "GitHub: ⟦API_KEY_5⟧",
+    "OpenAI: ⟦API_KEY_6⟧",
+    "Authorization: Bearer ⟦API_KEY_7⟧",
+    "api_key=⟦API_KEY_8⟧",
+  ].join("\n"));
+  assert.equal(m.unmask(out), src);
+});
+

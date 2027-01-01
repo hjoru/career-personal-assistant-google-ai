@@ -1976,7 +1976,7 @@ ${lines}
       return (await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })).value;
     }
     if (/\.(xlsx|xlsm|xls|ods)$/.test(name)) {
-      await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+      await loadScript("https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js");
       const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: "array", cellDates: true });
       return wb.SheetNames.slice(0, 12).map((n) => {
         const ws = wb.Sheets[n];
@@ -3546,7 +3546,7 @@ ${text.slice(0, 90000)}
   // ── 匯入每週紀錄
   const TI = { files: [], items: [] };
   async function xlsxRows(file) {
-    await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    await loadScript("https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js");
     const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: "array", cellDates: true });
     return wb.SheetNames.map((n) => {
       const ws = wb.Sheets[n];

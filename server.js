@@ -165,7 +165,8 @@ function mapGeminiError(err, { webSearch = false } = {}) {
 }
 
 const app = express();
-app.use(express.json({ limit: "25mb" }));
+app.set("trust proxy", 1);
+app.use(express.json({ limit: "8mb" }));
 
 app.get("/firebase-config.json", (req, res) => {
   const cfgPath = join(__dirname, "firebase-applet-config.json");
@@ -197,8 +198,103 @@ app.get("/api/ai/status", (req, res) => {
   });
 });
 
+const RATE_WINDOW_MS = 60 * 1000;
+const RATE_MAX_PER_MIN = 20;
+const RATE_HOUR_MS = 60 * 60 * 1000;
+const RATE_MAX_PER_HOUR = 120;
+const RATE_DAY_MS = 24 * 60 * 60 * 1000;
+const GLOBAL_MAX_PER_MIN = 40;
+const GLOBAL_MAX_PER_HOUR = 300;
+const GLOBAL_MAX_PER_DAY = 1000;
+const MAX_TURNS = 40;
+const MAX_IMAGES = 4;
+const MAX_INPUT_CHARS = 200_000;
+const MAX_TOTAL_IMAGE_B64_CHARS = 6_000_000;
+const ALLOWED_IMAGE_MIMES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
+const rateHits = new Map();
+let globalHits = [];
+
+function getClientKey(req) {
+  return req.ip || req.socket?.remoteAddress || "unknown";
+}
+
+function checkRateLimit(req) {
+  const now = Date.now();
+  globalHits = globalHits.filter((ts) => now - ts < RATE_DAY_MS);
+  const globalHour = globalHits.filter((ts) => now - ts < RATE_HOUR_MS);
+  const globalMin = globalHour.filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (
+    globalHits.length >= GLOBAL_MAX_PER_DAY ||
+    globalHour.length >= GLOBAL_MAX_PER_HOUR ||
+    globalMin.length >= GLOBAL_MAX_PER_MIN
+  ) {
+    return false;
+  }
+
+  const ip = getClientKey(req);
+  let list = (rateHits.get(ip) || []).filter((ts) => now - ts < RATE_HOUR_MS);
+  const recent = list.filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (list.length >= RATE_MAX_PER_HOUR || recent.length >= RATE_MAX_PER_MIN) {
+    rateHits.set(ip, list);
+    return false;
+  }
+
+  list.push(now);
+  globalHits.push(now);
+  rateHits.set(ip, list);
+  if (rateHits.size > 2000) {
+    for (const [k, v] of rateHits) {
+      if (!v.length || now - v[v.length - 1] >= RATE_HOUR_MS) rateHits.delete(k);
+    }
+  }
+  return true;
+}
+
+function isSameOrigin(req) {
+  const origin = req.get("origin");
+  if (!origin) return true;
+  try {
+    const originHost = new URL(origin).host.toLowerCase();
+    const forwardedHost = (req.get("x-forwarded-host") || "").split(",")[0].trim().toLowerCase();
+    const host = (req.get("host") || "").toLowerCase();
+    return originHost === host || (forwardedHost && originHost === forwardedHost);
+  } catch {
+    return false;
+  }
+}
+
 app.post("/api/ai/generate", async (req, res) => {
+  if (!isSameOrigin(req)) {
+    return res.status(403).json({ code: "forbidden", message: "不允許跨網域呼叫此 API。" });
+  }
+  if (!checkRateLimit(req)) {
+    return res.status(429).json({ code: "rate_limited", message: "呼叫頻率過高，請稍等片刻再試。" });
+  }
   const { turns, images, opts = {}, json = false, stream = false } = req.body || {};
+  if (Array.isArray(turns) && turns.length > MAX_TURNS) {
+    return res.status(400).json({ code: "prompt_too_large", message: "對話輪數超過上限。" });
+  }
+  if (Array.isArray(images)) {
+    if (images.length > MAX_IMAGES) {
+      return res.status(400).json({ code: "prompt_too_large", message: "圖片數量超過上限（最多 4 張）。" });
+    }
+    let totalImgChars = 0;
+    for (const img of images) {
+      if (!img || typeof img.data !== "string" || !ALLOWED_IMAGE_MIMES.has(img.mimeType)) {
+        return res.status(400).json({ code: "invalid_image", message: "不支援的圖片格式。" });
+      }
+      totalImgChars += img.data.length;
+    }
+    if (totalImgChars > MAX_TOTAL_IMAGE_B64_CHARS) {
+      return res.status(413).json({ code: "prompt_too_large", message: "圖片總大小超過上限，請壓縮後再試。" });
+    }
+  }
+  const totalChars = Array.isArray(turns)
+    ? turns.reduce((sum, t) => sum + String(t?.content ?? "").length, 0)
+    : 0;
+  if (totalChars > MAX_INPUT_CHARS) {
+    return res.status(413).json({ code: "prompt_too_large", message: "輸入內容過長，請精簡後再試。" });
+  }
   const model = selectModel({ opts, json, stream, turns });
   const wantsWebSearch = Boolean(opts.webSearch);
 

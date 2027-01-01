@@ -25,7 +25,7 @@
 
    ![Google AI Studio Import from GitHub 畫面](docs/screenshots/aistudio-import-github.png)
 
-3. 貼上或選擇這個 repo（`https://github.com/hjoru/career-personal-assistant`），點選 **Import repository**，等待匯入與建置完成，右側就會出現即時預覽。
+3. 貼上或選擇**你自己的這個 repo 網址**（`<你的-repo-網址>`，請勿貼成原本 Claude 版的舊 repo），點選 **Import repository**，等待匯入與建置完成，右側就會出現即時預覽。
 
 ### 步驟 2：取得 Gemini API key
 
@@ -35,6 +35,8 @@
    ![Google AI Studio Projects 畫面（已去識別化）](docs/screenshots/aistudio-projects.png)
 
    > 上圖已將專案名稱、專案 ID 與建立日期去識別化；`Billing Tier` 顯示 **Free tier** 即可開始使用。
+
+> **⚠️ 隱私與免費方案提醒（很重要）**：依 Google AI Studio / Gemini API 條款，**免費方案（Free Tier）**送出的內容可能會用於改進產品與模型，且條款要求不要提交敏感或個人資料。這個應用會送出履歷、工作戰績、面試內容與信件摘要——即使個資遮罩能遮掉姓名、聯絡方式與 API key，經歷本身（公司、專案、數字）仍可能包含個人脈絡。**若介意資料隱私，請務必改用付費方案（Paid Tier / 綁定 Cloud Billing）**，或開啟「每次送出前先讓我看遮好的內容」。
 
 > **小提醒**：Free Tier 金鑰可用於日常分析、評分、JSON 擷取與多輪語音模擬面試。若公司研究或題庫搜尋觸發即時網頁搜尋配額上限（HTTP 429），伺服器會自動改用 AI 既有知識回答，並在內容開頭加上提醒訊息。
 
@@ -58,7 +60,8 @@
 
 ### 步驟 5：部署（Publish）與同步 GitHub
 
-- **部署上線**：在右側預覽確認運作正常後，點選工具列的 **Publish** 發布即可取得可隨時開啟或分享的網址。
+- **部署上線**：在右側預覽確認運作正常後，點選工具列的 **Publish** 發布即可取得專屬網址。
+- **⚠️ 請勿公開分享已發布網址**：`/api/ai/generate` 目前沒有強制使用者登入（僅有同網域檢查與頻率限制），任何拿到網址的人都能消耗你的 `GEMINI_API_KEY` 額度。若要分享給其他人，**請對方各自從 GitHub 匯入一份**並填入自己的金鑰。
 - **後續更新與同步**：在右上角 **Settings**（`⚙️`）→ **GitHub** 可以推送或拉取最新改動。
 
 接著在「我的檔案」完成上傳履歷、寫下想找的工作與（選用）連結 Gmail，見下一節與[詳細說明與常見問題](#怎麼啟用與常見問題)。
@@ -326,9 +329,9 @@
 - **為什麼不在畫面裡直接輸入 API key？** 把 `GEMINI_API_KEY` 放在 AI Studio 的 **Settings > Secrets** 可以避免金鑰暴露在前端網頁與瀏覽器 `localStorage` 中，比較安全。
 - **金鑰是 Free Tier，公司研究或題庫搜尋出現額度錯誤怎麼辦？** Google Search grounding 即時網頁搜尋在 Free Tier 有較嚴格的配額限制（HTTP 429）。遇到時伺服端會自動改用 AI 既有知識回答，並在開頭加上提醒（此時不會附即時來源連結）。
 - **換電腦或清除瀏覽器快取，資料會不見嗎？** 會，因為資料預設保存在這台裝置的瀏覽器 IndexedDB。建議定期到「我的檔案 → AI 設定 → **備份資料**」按「匯出備份」存下 JSON 檔，需要時再匯入。
-- **可以分享給別人用嗎？** 可以分享部署連結或這個 GitHub repo。每個人的履歷、面試紀錄和工作戰績各自存在自己的瀏覽器裡，不會互相看到；但若共用同一個部署連結，AI 呼叫會共用該環境設定的 `GEMINI_API_KEY`。
+- **可以分享給別人用嗎？** **請勿公開分享已發布的網址**，因為 `/api/ai/generate` 不需要登入就能呼叫（僅有同網域與頻率限制），拿到網址的人會直接消耗你的 `GEMINI_API_KEY` 額度。要分享給朋友，請分享這個 repo 讓他**各自匯入一份**並設定自己的 `GEMINI_API_KEY` 與 Firebase 專案。
 - **手機可以用嗎？** 可以，手機瀏覽器會自動切換到底部圖示導覽列；語音模擬演練建議使用桌面版 Chrome 或 Edge 體驗較佳。
-- **怎麼跑測試？** 執行 `npm test`（共 30 項單元測試，驗證追蹤表解析、LeetCode 複習排程、SKILL.md 一致性與 HIPAA 個資遮罩邏輯）。
+- **怎麼跑測試？** 執行 `npm test`（驗證追蹤表解析、LeetCode 複習排程、SKILL.md 一致性、HIPAA 個資遮罩與 API key 遮罩邏輯）。
 
 ### 選用的連接
 
@@ -337,6 +340,16 @@
 | 從 Gmail 更新機會追蹤、讀職缺通知信 | 在「我的檔案」、「職缺與公司」或「機會追蹤」點 **Sign in with Google**，授權唯讀存取 Gmail（token 僅保留於記憶體，不寫入 localStorage） |
 | 語音模擬演練、用說的復盤 | 使用 Chrome 或 Edge 開啟並允許麥克風權限；無法使用語音的環境一樣可以打字作答 |
 | 匯出／匯入資料備份 | 到「我的檔案 → AI 設定 → 備份資料」下載或上傳 JSON 備份檔 |
+
+### 換成你自己的 Firebase 專案（給 Gmail 登入使用）
+
+repo 裡的 `firebase-applet-config.json` 指向原作者的 Firebase 專案；**其他人匯入 repo 後，Gmail 登入很可能會失敗**（網域未授權或專案權限不符）。需要 Gmail 讀信功能時，請改用你自己的設定：
+
+1. 在 [Firebase Console](https://console.firebase.google.com/) 建立或選擇你的專案，啟用 **Authentication → Google** 登入。
+2. 到 **Authentication → Settings → Authorized domains** 加入你的應用程式網域。
+3. 在 [Google Cloud Console](https://console.cloud.google.com/) 啟用 **Gmail API**，並在 OAuth 同意畫面加入 `https://www.googleapis.com/auth/gmail.readonly`（唯讀）權限範圍與測試使用者。
+4. **檢查公開瀏覽器 Key 的限制（重要）**：到 Google Cloud Console 的「**API 和服務 → 憑證**」，確認 `firebase-applet-config.json` 裡那把 Firebase browser `apiKey` **沒有**勾選 Generative Language API（也不要設成「不限制」），只允許 Firebase 登入需要的 API 即可。
+5. 將你自己的 Firebase Web App 設定填入 `firebase-applet-config.json`（保留 `projectId`、`appId`、`apiKey`、`authDomain`、`storageBucket`、`messagingSenderId`、`oAuthClientId` 等欄位）並重新啟動。
 
 ## 資料存在哪裡
 
@@ -359,6 +372,7 @@
 | 身分證、居留證 | 內政部的檢查碼；檢查碼不對但前面寫了「身分證」也遮 |
 | 電話、傳真 | NCC 電信編碼（09 開頭手機、02–08 市話）、`+` 國碼的國際格式 |
 | Email、IP、信用卡、美國 SSN、密碼欄位 | 改寫自 [redact-pii](https://github.com/solvvy/redact-pii) 的通用規則（MIT），信用卡加上 Luhn 檢查碼 |
+| API key 與存取權杖 | 自動偵測並遮罩 Google（`AIza...`）、Claude（`sk-ant-...`）、AWS（`AKIA...` / `aws_secret_access_key`）、OpenAI（`sk-...`）、GitHub（`ghp_...` / `github_pat_...`）、`Bearer` token 與 `api_key=` 等常見金鑰格式 |
 | 完整地址 | 遮區、路、段、巷、弄、號、樓，保留縣市 |
 | 個人頁面網址 | LinkedIn `/in/`、GitHub、個人社群頁面；職缺和公司網址不遮 |
 | 護照、健保卡號、病歷號、銀行帳號、證照字號、車牌、裝置序號、生日 | 看前後文的關鍵字 |
