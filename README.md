@@ -394,6 +394,7 @@ scripts/
   build-skills.mjs   把 skills/ 打包成 artifact/skills.js
   build-web.mjs      產生網頁版 web/dist/（並將介面文案統一轉為中性的「AI」）
 docs/screenshots/    README 的截圖（範例資料）
+docs/skills/         將 Claude Artifact 改寫為 Google AI Studio 網頁應用的方法 skill（SKILL.md）
 ```
 
 ## 授權
